@@ -1,1 +1,15 @@
-# princesses
+# Princesses
+
+A calm, phone-friendly dress-up app: create a princess doll, dress her, and keep her on your shelf.
+
+- **Face:** skin, eye and hair color, hair length
+- **Gown:** color, pattern and pattern color, length, sleeves
+- **Jewels:** tiara, crown or flowers; earrings; rings; necklace; metal and jewel color
+- **Extras:** handbag, belt, scepter, bow and arrows (mix and match)
+- **Shoes:** flats, heels, boots or a mermaid tail, with optional bling
+- **Look closer:** use the 😊 ✋ 👠 buttons, ➕ ➖, pinch, double tap or the mouse wheel to zoom in on eyes, hands and shoes
+- **Shelf:** ⭐ Save keeps your princesses (stored on this device only)
+
+Plain HTML, CSS and JavaScript with no build step. It works offline once it has loaded, and you can add it to the home screen.
+
+Run locally: `python3 -m http.server`, then open http://localhost:8000.
