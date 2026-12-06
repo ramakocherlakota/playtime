@@ -13,3 +13,7 @@ A calm, phone-friendly dress-up app: create a princess doll, dress her, and keep
 Plain HTML, CSS and JavaScript with no build step. It works offline once it has loaded, and you can add it to the home screen.
 
 Run locally: `python3 -m http.server`, then open http://localhost:8000.
+
+## License
+
+[CC BY-NC-SA 4.0](LICENSE): free to copy, share and change with credit, but not to sell or use commercially. Changed versions must use the same license.
