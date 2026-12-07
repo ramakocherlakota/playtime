@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Playtime</title>
+  <meta name="description" content="Calm, gentle little apps to play with: a fishbowl, a cupcake bakery, princess dress-up and a forest full of animals.">
+  <meta name="theme-color" content="#fff4d6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Playtime">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #3b3550;
+      background: linear-gradient(180deg, #fff4d6 0%, #ffe9f1 55%, #e6f3ff 100%);
+      padding: calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+        calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      -webkit-tap-highlight-color: transparent;
+    }
+    header { text-align: center; margin: 8px auto 26px; }
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 9vw, 56px);
+      letter-spacing: 0.02em;
+      color: #6a4c93;
+    }
+    header p { margin: 6px 0 0; font-size: clamp(16px, 4vw, 20px); opacity: 0.75; }
+    ul {
+      list-style: none;
+      margin: 0 auto;
+      padding: 0;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+    }
+    a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      height: 100%;
+      padding: 20px 14px 18px;
+      border-radius: 28px;
+      background: var(--bg);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 18px rgba(80, 60, 120, 0.12);
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    a:hover { box-shadow: 0 10px 24px rgba(80, 60, 120, 0.18); }
+    a:active { transform: scale(0.97); }
+    a:focus-visible { outline: 4px solid #6a4c93; outline-offset: 3px; }
+    img {
+      width: min(120px, 30vw);
+      height: min(120px, 30vw);
+      border-radius: 26%;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+    .name { font-size: clamp(20px, 5vw, 26px); font-weight: 700; }
+    .what { font-size: 15px; line-height: 1.35; opacity: 0.8; }
+    footer { text-align: center; margin-top: 30px; font-size: 13px; opacity: 0.55; }
+    @media (prefers-reduced-motion: reduce) {
+      a { transition: none; }
+      a:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Playtime</h1>
+    <p>What shall we play?</p>
+  </header>
+
+  <main>
+    <ul>
+      <li>
+        <a href="https://ramakocherlakota.github.io/fishbowl/" style="--bg: #d7efff">
+          <img src="icons/apps/fishbowl.png" alt="">
+          <span class="name">Fishbowl</span>
+          <span class="what">Make your own fish and watch them swim. Tap the water to feed them.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://ramakocherlakota.github.io/cupcakery/" style="--bg: #ffe3ee">
+          <img src="icons/apps/cupcakery.png" alt="">
+          <span class="name">Cupcakery</span>
+          <span class="what">Bake and decorate cupcakes with frosting, sprinkles and toppings.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://ramakocherlakota.github.io/princesses/" style="--bg: #f1e5ff">
+          <img src="icons/apps/princesses.png" alt="">
+          <span class="name">Princesses</span>
+          <span class="what">Make a princess, dress her up, and keep her on your shelf.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://ramakocherlakota.github.io/forest/" style="--bg: #ddf4e3">
+          <img src="icons/apps/forest.png" alt="">
+          <span class="name">Forest</span>
+          <span class="what">Plant trees and watch cute animals peek out, day and night.</span>
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>
