@@ -100,6 +100,8 @@
     hands: { x: 0, y: -0.04, z: 2.8 },
     waist: { x: 0, y: -0.1, z: 2.2 },
     feet: { x: 0, y: 0.84, z: 3.4 },
+    sash: { x: 0, y: -0.24, z: 3 },
+    platform: { x: 0, y: 0.98, z: 2.2 },
     shoe: { x: 0.08, y: 0.86, z: 7 },
   };
 
@@ -1114,6 +1116,150 @@
     }
   }
 
+  // ---------- name and sash ----------
+
+  const SASHES = [
+    { id: 'none', label: 'No sash' },
+    { id: 'sash', label: 'Sash' },
+  ];
+
+  /** Dark or light writing, whichever shows up better on this color. */
+  function inkFor(color) {
+    if (color === 'rainbow') return '#ffffff';
+    const [r, g, b] = hexToRgb(color);
+    return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? '#3f2d55' : '#ffffff';
+  }
+
+  /** Write text centred at (x, y), as big as fits: no taller than h, no wider than w. */
+  function fitText(ctx, text, x, y, w, h, color, weight) {
+    const font = (px) => `${weight || 700} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    // Measure at a big size, then scale down (canvas text is in doll units here).
+    ctx.font = font(100);
+    const k = Math.min(h / 100, w / Math.max(1, ctx.measureText(text).width));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    ctx.font = font(100);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (color === '#ffffff') {
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = 'rgba(60,30,60,0.35)';
+      ctx.strokeText(text, 0, 4);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(text, 0, 4);
+    ctx.restore();
+  }
+
+  const SASH_FROM = { x: -0.135, y: -0.36 };
+  const SASH_TO = { x: 0.095, y: -0.115 };
+  const SASH_W = 0.052;
+
+  function sash(ctx, d) {
+    const sa = d.sash || {};
+    if (sa.style !== 'sash') return;
+    const color = sa.color || '#ffffff';
+    const dx = SASH_TO.x - SASH_FROM.x;
+    const dy = SASH_TO.y - SASH_FROM.y;
+    const len = Math.hypot(dx, dy);
+    ctx.save();
+    ctx.translate(SASH_FROM.x, SASH_FROM.y);
+    ctx.rotate(Math.atan2(dy, dx));
+    // The band, a little rounded where it goes over her shoulder.
+    ctx.beginPath();
+    ctx.moveTo(0.012, -SASH_W / 2);
+    ctx.lineTo(len, -SASH_W / 2);
+    ctx.lineTo(len, SASH_W / 2);
+    ctx.lineTo(0, SASH_W / 2);
+    ctx.quadraticCurveTo(-0.006, 0, 0.012, -SASH_W / 2);
+    ctx.closePath();
+    ctx.fillStyle = paint(ctx, color, -SASH_W / 2, SASH_W / 2);
+    ctx.fill();
+    const g = ctx.createLinearGradient(0, -SASH_W / 2, 0, SASH_W / 2);
+    g.addColorStop(0, 'rgba(255,255,255,0.3)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.1)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    outline(ctx, 0.003);
+    // Gold edges.
+    for (const e of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0.01, e * SASH_W * 0.36);
+      ctx.lineTo(len, e * SASH_W * 0.36);
+      ctx.strokeStyle = 'rgba(232,185,49,0.9)';
+      ctx.lineWidth = 0.003;
+      ctx.stroke();
+    }
+    const words = (sa.text || '').trim();
+    if (words) fitText(ctx, words, len / 2 + 0.005, 0, len * 0.86, SASH_W * 0.56, inkFor(color));
+    ctx.restore();
+
+    // A bow at her hip, with two tails.
+    const bx = SASH_TO.x;
+    const by = SASH_TO.y;
+    for (const [tx, ty] of [[0.035, 0.1], [0.075, 0.075]]) {
+      ctx.beginPath();
+      ctx.moveTo(bx - 0.008, by);
+      ctx.lineTo(bx + tx - 0.012, by + ty);
+      ctx.lineTo(bx + tx, by + ty - 0.01);
+      ctx.lineTo(bx + tx + 0.012, by + ty + 0.004);
+      ctx.lineTo(bx + 0.012, by);
+      ctx.closePath();
+      ctx.fillStyle = paint(ctx, color, by, by + ty);
+      ctx.fill();
+      outline(ctx, 0.003);
+    }
+    bowShape(ctx, bx, by, 0.028, color === 'rainbow' ? '#ff70a6' : color);
+  }
+
+  // The platform she stands on, with her name on the front.
+  const PLAT = { y: 0.915, rx: 0.43, ry: 0.055, h: 0.13 };
+
+  function platformTop(ctx, rx, y, ry) {
+    ctx.beginPath();
+    ctx.ellipse(0, y, rx, ry, 0, 0, TAU);
+    const g = ctx.createLinearGradient(0, y - ry, 0, y + ry);
+    g.addColorStop(0, '#fffaff');
+    g.addColorStop(1, '#f1e2ff');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#e8b931';
+    ctx.lineWidth = Math.max(0.006, ry * 0.12);
+    ctx.stroke();
+  }
+
+  function platform(ctx, d) {
+    const { y, rx, ry, h } = PLAT;
+    // Front.
+    ctx.beginPath();
+    ctx.moveTo(-rx, y);
+    ctx.lineTo(-rx, y + h);
+    ctx.ellipse(0, y + h, rx, ry, 0, Math.PI, 0, true);
+    ctx.lineTo(rx, y);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-rx, 0, rx, 0);
+    g.addColorStop(0, '#d9b8ff');
+    g.addColorStop(0.35, '#f1e2ff');
+    g.addColorStop(1, '#c9a7ff');
+    ctx.fillStyle = g;
+    ctx.fill();
+    outline(ctx, 0.004);
+    // A gold band along the bottom.
+    ctx.beginPath();
+    ctx.ellipse(0, y + h - 0.012, rx, ry, 0, 0.04, Math.PI - 0.04);
+    ctx.strokeStyle = '#e8b931';
+    ctx.lineWidth = 0.01;
+    ctx.stroke();
+    platformTop(ctx, rx, y, ry);
+    // Her name, or a few sparkles if she has none yet.
+    const name = (d.name || '').trim();
+    const ny = y + ry + (h - 0.012) / 2;
+    if (name) fitText(ctx, name, 0, ny, rx * 1.7, h * 0.58, '#5a3a85');
+    else for (const x of [-0.07, 0, 0.07]) twinkle(ctx, x, ny, x ? 0.014 : 0.02, '#e8b931');
+  }
+
   // ---------- extras ----------
 
   function quiver(ctx, d) {
@@ -1277,6 +1423,9 @@
     const ex = d.extras || {};
     const mermaid = d.shoes.style === 'mermaid';
 
+    if (opts.platform === 'full') platform(ctx, d);
+    else if (opts.platform === 'top') platformTop(ctx, opts.platformRx, PLAT.y, PLAT.ry);
+
     // Soft shadow on the floor.
     ctx.beginPath();
     ctx.ellipse(0, 0.92, 0.3, 0.035, 0, 0, TAU);
@@ -1295,6 +1444,7 @@
     torso(ctx, d);
     bodice(ctx, d);
     if (ex.belt) belt(ctx, d);
+    sash(ctx, d);
     necklace(ctx, d);
     if (ex.handbag) handbag(ctx, d);
     arm(ctx, d, -1);
@@ -1328,6 +1478,8 @@
     SHOE_STYLES,
     BLING,
     FOCUS,
+    SASHES,
+    PLATFORM: PLAT,
     drawDoll,
     twinkle,
   };

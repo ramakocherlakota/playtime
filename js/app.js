@@ -42,6 +42,12 @@
     ['rainbow', 'Rainbow'],
   ];
 
+  const SASH_COLORS = [
+    ['#ffffff', 'White'], ['#ff8fc8', 'Pink'], ['#ef476f', 'Red'], ['#ffd23f', 'Yellow'], ['#e8b931', 'Gold'],
+    ['#3ac569', 'Green'], ['#2ec4b6', 'Teal'], ['#4d96ff', 'Blue'], ['#9b6bff', 'Purple'], ['#3f2d55', 'Dark'],
+    ['rainbow', 'Rainbow'],
+  ];
+
   const EXTRA_COLORS = GOWN_COLORS.slice(0, -1).concat([['#7a4a2e', 'Brown'], ['rainbow', 'Rainbow']]);
 
   const SHOE_COLORS = [
@@ -67,6 +73,7 @@
     necklaces: D.FOCUS.neck,
     shoeStyles: { x: 0, y: 0.78, z: 2.6 },
     bling: D.FOCUS.shoe,
+    sashStyles: { x: 0, y: -0.24, z: 2.4 },
   };
   const EXTRA_FOCUS = {
     handbag: { x: -0.11, y: -0.08, z: 3.6 },
@@ -75,12 +82,17 @@
     bow: { x: -0.2, y: -0.1, z: 2 },
   };
 
-  const WHOLE = { x: 0, y: 0.02, z: 1 };
+  const WHOLE = { x: 0, y: 0.09, z: 1 };
   const MAX_ZOOM = 12;
   const MAX_SHELF = 40;
   const STORE_KEY = 'princesses.v1';
 
+  const NAME_MAX = 16;
+  const SASH_MAX = 20;
+
   const newDoll = () => ({
+    name: '',
+    sash: { style: 'none', text: '', color: '#ffffff' },
     skin: '#f9d0b0',
     eyes: '#5b3a29',
     hair: { color: '#7a4a2e', length: 'long' },
@@ -100,6 +112,10 @@
       if (typeof base[k] === 'object') base[k] = Object.assign(base[k], d[k] || {});
       else if (d[k] != null) base[k] = d[k];
     }
+    if (typeof base.name !== 'string') base.name = '';
+    if (typeof base.sash.text !== 'string') base.sash.text = '';
+    base.name = base.name.slice(0, NAME_MAX);
+    base.sash.text = base.sash.text.slice(0, SASH_MAX);
     return base;
   }
 
@@ -165,7 +181,7 @@
       o.stop(t0 + dur + 0.05);
     }
     // Each tab always plays its own note, so sounds are predictable.
-    const NOTES = { face: 523, gown: 587, jewels: 659, extras: 784, shoes: 880, shelf: 1047 };
+    const NOTES = { face: 523, gown: 587, jewels: 659, extras: 784, shoes: 880, name: 988, shelf: 1047 };
     return {
       tick() {
         const f = NOTES[state.tab] || 660;
@@ -253,9 +269,9 @@
     DPR = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
-    // The doll spans about x -0.45..0.45 and y -0.92..0.96.
-    S = Math.min((W - 110) / 0.95, (H * 0.9) / 1.9);
-    S = Math.max(S, Math.min(W / 0.95, H / 1.9) * 0.6);
+    // The doll, on her platform, spans about x -0.45..0.45 and y -0.92..1.1.
+    S = Math.min((W - 110) / 0.95, (H * 0.92) / 2.05);
+    S = Math.max(S, Math.min(W / 0.95, H / 2.05) * 0.6);
   }
 
   /** Keep the view on the doll. */
@@ -267,7 +283,7 @@
     const halfH = H / (2 * S * v.z);
     const rx = Math.max(0, 0.48 - halfW * 0.5) * Math.min(1, k * 4);
     const top = -0.95 + halfH * 0.5;
-    const bot = 0.98 - halfH * 0.5;
+    const bot = 1.1 - halfH * 0.5;
     v.x = clamp(v.x, -rx, rx);
     v.y = top < bot ? clamp(v.y, top, bot) : WHOLE.y;
     if (v.z <= 1.001) {
@@ -360,7 +376,7 @@
     ctx.translate(W / 2, H / 2);
     ctx.scale(scale(), scale());
     ctx.translate(-view.x, -view.y);
-    D.drawDoll(ctx, state.doll, { time: clock });
+    D.drawDoll(ctx, state.doll, { time: clock, platform: 'full' });
 
     for (let i = sparkles.length - 1; i >= 0; i--) {
       const p = sparkles[i];
@@ -411,6 +427,7 @@
 
   canvas.addEventListener('pointerdown', (ev) => {
     ev.preventDefault();
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
     canvas.setPointerCapture(ev.pointerId);
     pointers.set(ev.pointerId, localPoint(ev));
     gliding = false;
@@ -604,6 +621,7 @@
     ['necklaces', D.NECKLACES, 'jewels', 'necklace'],
     ['shoeStyles', D.SHOE_STYLES, 'shoes', 'style'],
     ['bling', D.BLING, 'shoes', 'bling'],
+    ['sashStyles', D.SASHES, 'sash', 'style'],
   ];
 
   const SWATCHES = [
@@ -616,12 +634,13 @@
     ['extraColors', EXTRA_COLORS, 'extras', 'color'],
     ['shoeColors', SHOE_COLORS, 'shoes', 'color'],
     ['blingColors', BLING_COLORS, 'shoes', 'blingColor'],
+    ['sashColors', SASH_COLORS, 'sash', 'color'],
   ];
 
   // When she picks something, glide over to where it shows.
   const SHOW = {
     tiaras: 'face', earrings: 'face', necklaces: 'face', rings: 'hands', bling: 'feet', shoeStyles: 'feet',
-    eyeColors: 'face', gemColors: null,
+    eyeColors: 'face', gemColors: null, sashStyles: 'sash', sashColors: 'sash',
   };
   function showOff(id) {
     const f = SHOW[id];
@@ -645,10 +664,42 @@
     }
     chips($('metals'), D.METALS, setter('jewels', 'metal'));
 
+    // Typing her name, or the words on her sash.
+    textBox($('nameInput'), NAME_MAX, () => state.doll.name, (v) => (state.doll.name = v));
+    textBox($('sashInput'), SASH_MAX, () => state.doll.sash.text, (v) => {
+      state.doll.sash.text = v;
+      // Words need a sash to go on.
+      if (v.trim() && state.doll.sash.style === 'none') state.doll.sash.style = 'sash';
+    }, () => showOff('sashStyles'));
+
     // Extras can be mixed, so each button turns one on or off.
     lookButtons($('extras'), D.EXTRAS, (v) => {
       change(() => (state.doll.extras[v] = !state.doll.extras[v]));
     });
+  }
+
+  /** A typing box. One undo step for each time she starts typing in it. */
+  function textBox(input, max, get, set, onStart) {
+    input.maxLength = max;
+    let fresh = true;
+    input.addEventListener('focus', () => {
+      fresh = true;
+    });
+    input.addEventListener('input', () => {
+      if (fresh) {
+        remember();
+        fresh = false;
+        if (onStart) onStart();
+      }
+      set(input.value.slice(0, max));
+      refreshControls();
+      save();
+    });
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') input.blur();
+    });
+    input.addEventListener('change', () => Sound.tick());
+    input._get = get;
   }
 
   function refreshControls() {
@@ -670,6 +721,10 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
+    for (const input of [$('nameInput'), $('sashInput')]) {
+      if (document.activeElement !== input && input.value !== input._get()) input.value = input._get();
+    }
+    $('sashColorGroup').classList.toggle('dim', d.sash.style === 'none');
     $('pcolorGroup').classList.toggle('dim', d.gown.pattern === 'plain');
     $('blingColorGroup').classList.toggle('dim', d.shoes.bling === 'none');
     $('shoeColorLabel').textContent = d.shoes.style === 'mermaid' ? 'Tail color' : 'Shoe color';
@@ -730,13 +785,17 @@
       card.className = 'shelfItem';
       const open = document.createElement('button');
       open.className = 'shelfCup';
-      open.setAttribute('aria-label', 'Dress princess ' + (i + 1));
+      const name = (doll.name || '').trim();
+      open.setAttribute('aria-label', 'Dress ' + (name || 'princess ' + (i + 1)));
       const cv = document.createElement('canvas');
-      open.appendChild(cv);
+      const plinth = document.createElement('div');
+      plinth.className = 'plinth';
+      plinth.textContent = name || '✨';
+      open.append(cv, plinth);
       open.addEventListener('click', () => {
         change(() => (state.doll = complete(copy(doll))));
         glideTo(WHOLE);
-        toast('Here she is!');
+        toast(name ? `Here's ${name}!` : 'Here she is!');
       });
       const del = document.createElement('button');
       del.className = 'shelfDel';
@@ -763,8 +822,25 @@
       });
       card.append(open, del);
       el.appendChild(card);
-      requestAnimationFrame(() => drawMini(cv, doll, WHOLE));
+      requestAnimationFrame(() => drawShelfDoll(cv, doll));
     });
+  }
+
+  /** A princess on the shelf, standing on the top of her platform. */
+  function drawShelfDoll(cv, doll) {
+    const { w, h } = sizeMini(cv);
+    if (w < 2 || h < 2) return;
+    const P = D.PLATFORM;
+    const c = cv.getContext('2d');
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const s = Math.min(w / 0.95, h / 1.9);
+    c.save();
+    c.translate(w / 2, h - 1 - (P.y + P.ry) * s);
+    c.scale(s, s);
+    // The top of the platform matches the label underneath, which is 92% as wide as the card.
+    D.drawDoll(c, doll, { platform: 'top', platformRx: (w * 0.46) / s });
+    c.restore();
   }
 
   function saveToShelf() {
@@ -778,7 +854,8 @@
     bump(document.querySelector('.tab[data-tab="shelf"]'));
     refreshControls();
     if (state.tab === 'shelf') renderShelf();
-    toast('Saved to your shelf!');
+    const name = state.doll.name.trim();
+    toast(name ? `${name} is on your shelf!` : 'Saved to your shelf!');
     sparkleAt({ x: 0, y: -0.75 });
     Sound.chime();
   }

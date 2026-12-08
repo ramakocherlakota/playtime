@@ -44,6 +44,7 @@
         <button class="tab" role="tab" data-tab="jewels"><span class="ti">👑</span>Jewels</button>
         <button class="tab" role="tab" data-tab="extras"><span class="ti">👜</span>Extras</button>
         <button class="tab" role="tab" data-tab="shoes"><span class="ti">👠</span>Shoes</button>
+        <button class="tab" role="tab" data-tab="name"><span class="ti">🏷️</span>Name</button>
         <button class="tab" role="tab" data-tab="shelf"><span class="ti">⭐</span>Shelf <span id="shelfCount" class="count"></span></button>
       </nav>
 
@@ -82,6 +83,14 @@
         <div class="group"><h2 id="shoeColorLabel">Shoe color</h2><div class="swatches" id="shoeColors"></div></div>
         <div class="group"><h2>Bling</h2><div class="choices" id="bling"></div></div>
         <div class="group" id="blingColorGroup"><h2>Bling color</h2><div class="swatches" id="blingColors"></div></div>
+      </div>
+
+      <div class="page" data-page="name">
+        <div class="group"><h2><label for="nameInput">Her name</label></h2><input type="text" class="words" id="nameInput" placeholder="Type her name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
+        <p class="hint">Her name goes on the platform she stands on.</p>
+        <div class="group"><h2>Sash</h2><div class="choices" id="sashStyles"></div></div>
+        <div class="group"><h2><label for="sashInput">Words on her sash</label></h2><input type="text" class="words" id="sashInput" placeholder="Type words for her sash" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="group" id="sashColorGroup"><h2>Sash color</h2><div class="swatches" id="sashColors"></div></div>
       </div>
 
       <div class="page" data-page="shelf">
