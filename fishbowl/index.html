@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Fishbowl</title>
+  <meta name="description" content="A calm fish tank. Make your own fish and watch them swim.">
+  <meta name="theme-color" content="#2a93c4">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fishbowl">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="tankWrap">
+      <canvas id="tank" role="img" aria-label="Fish tank. Tap the water to drop food. Tap an animal to paint it."></canvas>
+      <button id="showPanel" class="fab" aria-label="Show controls" title="Show controls">🎨</button>
+    </div>
+
+    <div id="divider" role="separator" aria-label="Drag to resize the fish bowl" title="Drag to resize"><span></span></div>
+
+    <section id="panel" aria-label="Make an animal">
+      <div class="row top">
+        <div id="previewWrap">
+          <canvas id="preview" aria-hidden="true"></canvas>
+          <span id="fishCount" aria-live="polite" title="Animals in the bowl"></span>
+        </div>
+        <div class="actions">
+          <button id="addFish" class="big primary">＋ Add fish</button>
+          <button id="removeFish" class="big">－ Remove…</button>
+        </div>
+      </div>
+
+      <p class="hint">Tap the water to drop food. Tap an animal to paint it.</p>
+
+      <div class="group">
+        <h2>Animal</h2>
+        <div class="choices" id="kinds"></div>
+      </div>
+
+      <div class="group">
+        <h2>Color</h2>
+        <div class="swatches" id="color1"></div>
+      </div>
+
+      <div class="group">
+        <h2>Pattern</h2>
+        <div class="choices" id="patterns"></div>
+      </div>
+
+      <div class="group" id="color2Group">
+        <h2>Pattern color</h2>
+        <div class="swatches" id="color2"></div>
+      </div>
+
+      <div class="group">
+        <h2>Shape</h2>
+        <div class="choices" id="shapes"></div>
+      </div>
+
+      <div class="group">
+        <h2>Size</h2>
+        <div class="choices" id="sizes"></div>
+      </div>
+
+      <div class="row bottom">
+        <div class="speeds" id="speeds" aria-label="Swimming speed"></div>
+        <button id="sound" class="small" aria-pressed="false">🔇 Sound off</button>
+        <button id="fullscreen" class="small" aria-label="Full screen" title="Full screen">⛶</button>
+        <button id="hidePanel" class="small" aria-label="Just watch" title="Hide controls">Just watch ▾</button>
+      </div>
+    </section>
+
+    <div id="picker" class="modal" hidden>
+      <div class="card" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+        <h2 id="pickerTitle">Which one should go?</h2>
+        <p class="hint">Tap the one that should go.</p>
+        <div id="pickerList"></div>
+        <button id="pickerDone" class="big primary">Done</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/creatures.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
