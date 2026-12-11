@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Sushiya</title>
+  <meta name="description" content="A little sushi bar: make nigiri, maki rolls, appetizers, desserts and tea, put them on the menu, and send an order round on the conveyor belt.">
+  <meta name="theme-color" content="#f3e6d3">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sushiya">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="stageWrap">
+      <canvas id="stage" role="img" aria-label="Your dish. Tap it to add extras. Drag them to move them."></canvas>
+      <button id="undo" class="float tl" aria-label="Undo">↶<span class="lbl"> Undo</span></button>
+      <div id="dishes" class="float tc" role="group" aria-label="What are you making?"></div>
+      <button id="newDish" class="float tr" aria-label="Start a new one">✨<span class="lbl"> New</span></button>
+      <button id="nameTag" aria-label="Name it"></button>
+      <button id="save" class="float br" aria-label="Put it on the menu">⭐ Save</button>
+      <button id="sound" class="float bl" aria-pressed="false">🔇 Sound off</button>
+      <button id="backToKitchen" class="float tl">↩ Back to the kitchen</button>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <section id="panel" aria-label="Make it">
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+
+      <!-- the pages for each dish are made from the list of choices in app.js -->
+      <div id="dishPages"></div>
+
+      <!-- all dishes -->
+      <div class="page" data-page="toppings">
+        <p class="hint">Tap the plate to add. Drag to move.</p>
+        <div class="group"><div class="choices" id="toppings"></div></div>
+        <div class="group"><h2>Size</h2><div class="choices" id="toppingSizes"></div></div>
+        <div class="group"><button id="clearToppings" class="plain">Take them all off</button></div>
+      </div>
+      <div class="page" data-page="name">
+        <div class="group">
+          <h2><label for="nameInput" id="nameLabel">Name</label></h2>
+          <input type="text" class="words" id="nameInput" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+        </div>
+        <div class="group"><button id="randomName" class="plain">🎲 Make up a name</button></div>
+        <p class="hint">The name goes on the menu.</p>
+        <div class="group"><h2>Price</h2><div class="keys" id="prices"></div></div>
+      </div>
+      <div class="page" data-page="menu">
+        <div id="ticket" class="ticket"></div>
+        <div id="meals" class="menuGrid meals"></div>
+        <p class="hint" id="menuHint"></p>
+        <div id="menu"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/sushi.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
