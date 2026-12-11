@@ -26,7 +26,7 @@ Then open http://localhost:8000.
 
 ## Deploy
 
-GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / (root)**. The site is served at `https://<username>.github.io/pizzeria/`.
+Part of [Playtime](../): it is deployed with the playtime repository and served at `https://<username>.github.io/playtime/pizzeria/`.
 
 ## Files
 

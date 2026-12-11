@@ -20,11 +20,9 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
-## Deploy to GitHub Pages
+## Deploy
 
-1. Merge into `main`.
-2. In the repo: **Settings → Pages → Build and deployment → Deploy from a branch**, then choose `main` / `(root)`.
-3. The site is served at `https://<username>.github.io/fishbowl/`.
+Part of [Playtime](../): it is deployed with the playtime repository and served at `https://<username>.github.io/playtime/fishbowl/`.
 
 ## Adding more animals
 
