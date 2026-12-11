@@ -1,7 +1,9 @@
 // Offline support. Network first (so updates show up right away),
 // falling back to the cached copy when there is no connection.
 // Always ask the server (no-cache), so the page never mixes new and old files.
-const CACHE = 'pizzeria-v2';
+// The apps share one site, so each one only touches caches named after it.
+const PREFIX = 'playtime-pizzeria-';
+const CACHE = PREFIX + 'v3';
 const ASSETS = [
   './',
   'index.html',
@@ -22,7 +24,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
