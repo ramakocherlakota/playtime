@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Pizzeria</title>
+  <meta name="description" content="Make your own pizzas, salads and desserts, give them names, and put them on the menu.">
+  <meta name="theme-color" content="#ffe1cf">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pizzeria">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="stageWrap">
+      <canvas id="stage" role="img" aria-label="Your dish. Tap it to add toppings. Drag toppings to move them."></canvas>
+      <button id="undo" class="float tl" aria-label="Undo">↶<span class="lbl"> Undo</span></button>
+      <div id="dishes" class="float tc" role="group" aria-label="What are you making?"></div>
+      <button id="newDish" class="float tr" aria-label="Start a new one">✨<span class="lbl"> New</span></button>
+      <button id="nameTag" aria-label="Name it"></button>
+      <button id="save" class="float br" aria-label="Put it on the menu">⭐ Save</button>
+      <button id="sound" class="float bl" aria-pressed="false">🔇 Sound off</button>
+      <button id="backToKitchen" class="float tl">↩ Back to the kitchen</button>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <section id="panel" aria-label="Make it">
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+
+      <!-- pizza -->
+      <div class="page" data-page="crust">
+        <div class="group"><h2>Crust</h2><div class="choices" id="crusts"></div></div>
+        <div class="group"><h2>Shape</h2><div class="choices" id="shapes"></div></div>
+      </div>
+      <div class="page" data-page="sauce">
+        <div class="group"><h2>Sauce and cheese</h2><div class="choices" id="halves"></div></div>
+        <div class="sides" id="sides" role="group" aria-label="Which half?" hidden>
+          <button data-value="left">◐ Left half</button>
+          <button data-value="right">◑ Right half</button>
+        </div>
+        <div class="group"><h2 id="sauceLabel">Sauce</h2><div class="choices" id="sauces"></div></div>
+        <div class="group"><h2 id="cheeseLabel">Cheese</h2><div class="choices" id="cheeses"></div></div>
+      </div>
+      <div class="page" data-page="oven">
+        <div class="group"><button id="bake" class="bake">🔥 Into the oven!</button></div>
+        <p class="hint" id="bakeHint"></p>
+        <div class="group" id="cutGroup"><h2>Cut it</h2><div class="choices" id="cuts"></div></div>
+      </div>
+
+      <!-- salad -->
+      <div class="page" data-page="bowl">
+        <div class="group"><h2>Bowl color</h2><div class="swatches" id="bowlColors"></div></div>
+        <div class="group"><h2>Pattern</h2><div class="choices" id="bowlPatterns"></div></div>
+        <div class="group"><h2>On the side</h2><div class="choices" id="breads"></div></div>
+      </div>
+      <div class="page" data-page="greens">
+        <div class="group"><h2>Greens</h2><div class="choices" id="greens"></div></div>
+        <div class="group"><h2>Dressing</h2><div class="choices" id="dressings"></div></div>
+        <div class="group"><button id="toss" class="bake">🥗 Toss the salad!</button></div>
+      </div>
+
+      <!-- dessert -->
+      <div class="page" data-page="cone">
+        <div class="group"><h2>Pick a dessert</h2><div class="choices" id="dessertKinds"></div></div>
+        <div id="gelatoGroup">
+          <div class="group"><h2>Serve it in</h2><div class="choices" id="containers"></div></div>
+          <div class="group" id="cupColorGroup"><h2>Cup color</h2><div class="swatches" id="cupColors"></div></div>
+          <p class="hint">Pick the flavors on the 🍨 Scoops tab.</p>
+        </div>
+        <div id="cakeGroup">
+          <div class="group"><h2>Cake</h2><div class="choices" id="cakeFlavors"></div></div>
+          <div class="group"><h2>Frosting</h2><div class="swatches" id="frostings"></div></div>
+        </div>
+        <div class="group" id="cannoliGroup"><h2>On the ends</h2><div class="choices" id="cannoliEnds"></div></div>
+        <div class="group" id="cookieGroup"><h2>Cookie</h2><div class="choices" id="cookies"></div></div>
+      </div>
+      <div class="page" data-page="scoops">
+        <div class="group"><h2>How many scoops?</h2><div class="choices" id="scoopCounts"></div></div>
+        <div id="scoopRows"></div>
+        <div class="group"><h2>Sauce</h2><div class="choices" id="dessertSauces"></div></div>
+      </div>
+
+      <!-- drink -->
+      <div class="page" data-page="drink">
+        <div class="group"><h2>Pick a drink</h2><div class="choices" id="drinks"></div></div>
+        <div class="group" id="shakeGroup"><h2>Milkshake flavor</h2><div class="choices" id="shakeFlavors"></div></div>
+        <div class="group" id="mugGroup"><h2>Mug color</h2><div class="swatches" id="mugColors"></div></div>
+        <div class="group"><h2>Straw</h2><div class="swatches" id="straws"></div></div>
+      </div>
+
+      <!-- all dishes -->
+      <div class="page" data-page="toppings">
+        <p class="hint" id="toppingHint">Tap to add. Drag to move.</p>
+        <div class="group"><div class="choices" id="toppings"></div></div>
+        <div class="group" id="letterGroup" hidden><h2>Letter</h2><div class="keys" id="letters"></div></div>
+        <div class="group" id="inkGroup" hidden><h2>Write with</h2><div class="chips" id="inks"></div></div>
+        <div class="group"><h2>Size</h2><div class="choices" id="toppingSizes"></div></div>
+        <div class="group"><button id="clearToppings" class="plain">Take off all toppings</button></div>
+      </div>
+      <div class="page" data-page="name">
+        <div class="group">
+          <h2><label for="nameInput" id="nameLabel">Name</label></h2>
+          <input type="text" class="words" id="nameInput" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+        </div>
+        <div class="group"><button id="randomName" class="plain">🎲 Make up a name</button></div>
+        <p class="hint">The name goes on the menu.</p>
+        <div class="group"><h2>Price</h2><div class="keys" id="prices"></div></div>
+      </div>
+      <div class="page" data-page="menu">
+        <div id="ticket" class="ticket"></div>
+        <div id="meals" class="menuGrid meals"></div>
+        <p class="hint" id="menuHint"></p>
+        <div id="menu"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/pizza.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
