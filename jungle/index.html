@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Jungle</title>
+  <meta name="description" content="A calm jungle. Plant palms and watch the monkeys, elephants, parrots and crocodiles. Add a tiger, and when it comes by, everybody hides!">
+  <meta name="theme-color" content="#5fc0ec">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Jungle">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="sceneWrap">
+      <canvas id="scene" role="img" aria-label="A jungle with a pool. Tap a tree to rustle it. Tap an animal to say hello. Tap the pool to splash. Drag a tree to move it."></canvas>
+      <button id="binos" aria-pressed="false" aria-label="Binoculars: look closer at a tree" title="Binoculars">
+        <svg viewBox="0 0 48 32" aria-hidden="true"><g fill="#3b3550"><rect x="13" y="5" width="8" height="10" rx="3"/><rect x="27" y="5" width="8" height="10" rx="3"/><rect x="20" y="10" width="8" height="6" rx="2"/><circle cx="13" cy="20" r="10"/><circle cx="35" cy="20" r="10"/></g><g fill="#9fd4f5"><circle cx="13" cy="20" r="6"/><circle cx="35" cy="20" r="6"/></g><g fill="#fff" opacity=".8"><circle cx="11" cy="18" r="2"/><circle cx="33" cy="18" r="2"/></g></svg>
+        <span class="x" hidden>✕</span>
+      </button>
+      <div id="note" aria-live="polite"></div>
+      <button id="showPanel" class="fab" aria-label="Show controls" title="Show controls">🎨</button>
+    </div>
+
+    <div id="divider" role="separator" aria-label="Drag to resize the jungle" title="Drag to resize"><span></span></div>
+
+    <section id="panel" aria-label="Make your jungle">
+      <div class="sticky">
+        <div class="modes" role="tablist">
+          <button class="mode" role="tab" data-mode="trees">🌴 Trees</button>
+          <button class="mode" role="tab" data-mode="animals">🐒 Animals</button>
+        </div>
+        <div class="row top">
+          <div id="previewWrap">
+            <canvas id="preview" aria-hidden="true"></canvas>
+            <span id="count" aria-live="polite"></span>
+          </div>
+          <div class="actions">
+            <button id="add" class="big primary">＋ Add tree</button>
+            <button id="remove" class="big">－ Remove…</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" data-page="trees">
+        <p class="hint">Tap a tree to rustle it (watch out for coconuts!). Drag a tree to move it.</p>
+        <div class="group"><h2>Tree</h2><div class="choices" id="shapes"></div></div>
+        <div class="group" id="leafGroup"><h2>Leaves</h2><div class="swatches" id="leafColors"></div></div>
+        <div class="group"><h2>Size</h2><div class="choices" id="treeSizes"></div></div>
+      </div>
+
+      <div class="page" data-page="animals">
+        <p class="hint">Tap an animal to say hello. Crocodiles live in the pool. The tiger lives just out of sight, and when it comes by everybody hides!</p>
+        <div class="group"><h2>Animal</h2><div class="choices" id="kinds"></div></div>
+        <div class="group"><h2>Color</h2><div class="swatches" id="animalColors"></div></div>
+        <div class="group"><h2>Size</h2><div class="choices" id="animalSizes"></div></div>
+      </div>
+
+      <div class="row bottom ctls">
+        <div class="group ctl"><h2 id="seasonsLabel">Season</h2><div class="speeds" id="seasons" role="group" aria-labelledby="seasonsLabel"></div></div>
+      </div>
+      <div class="row bottom ctls">
+        <div class="group ctl"><h2 id="timesLabel">Time of day</h2><div class="speeds" id="times" role="group" aria-labelledby="timesLabel"></div></div>
+        <div class="group ctl"><h2 id="speedsLabel">Speed</h2><div class="speeds" id="speeds" role="group" aria-labelledby="speedsLabel"></div></div>
+      </div>
+      <div class="row bottom">
+        <button id="sound" class="small" aria-pressed="false">🔇 Sound off</button>
+        <button id="fullscreen" class="small" aria-label="Full screen" title="Full screen">⛶</button>
+        <button id="hidePanel" class="small" aria-label="Just watch" title="Hide controls">Just watch ▾</button>
+      </div>
+    </section>
+
+    <div id="picker" class="modal" hidden>
+      <div class="card" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+        <h2 id="pickerTitle">Which one should go?</h2>
+        <p class="hint">Tap the one that should go.</p>
+        <div id="pickerList"></div>
+        <button id="pickerDone" class="big primary">Done</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/jungle.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
