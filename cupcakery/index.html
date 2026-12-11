@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Cupcakery</title>
+  <meta name="description" content="Decorate your own cupcakes.">
+  <meta name="theme-color" content="#ffd6e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cupcakery">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="stageWrap">
+      <canvas id="stage" role="img" aria-label="Your cupcake. Tap it to add toppings. Drag toppings to move them."></canvas>
+      <button id="undo" class="float tl" aria-label="Undo">↶ Undo</button>
+      <button id="newCup" class="float tr" aria-label="Start a new cupcake">✨ New</button>
+      <button id="save" class="float br" aria-label="Save to shelf">⭐ Save</button>
+      <button id="sound" class="float bl" aria-pressed="false">🔇 Sound off</button>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <section id="panel" aria-label="Decorate">
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="cupcake"><span class="ti">🧁</span>Cupcake</button>
+        <button class="tab" role="tab" data-tab="frosting"><span class="ti">🍦</span>Frosting</button>
+        <button class="tab" role="tab" data-tab="toppings"><span class="ti">🍒</span>Toppings</button>
+        <button class="tab" role="tab" data-tab="shelf"><span class="ti">⭐</span>Shelf <span id="shelfCount" class="count"></span></button>
+      </nav>
+
+      <div class="page" data-page="cupcake">
+        <div class="group">
+          <h2>Paper color</h2>
+          <div class="swatches" id="linerColors"></div>
+        </div>
+        <div class="group">
+          <h2>Paper pattern</h2>
+          <div class="choices" id="linerPatterns"></div>
+        </div>
+        <div class="group">
+          <h2>Cake</h2>
+          <div class="chips" id="flavors"></div>
+        </div>
+      </div>
+
+      <div class="page" data-page="frosting">
+        <div class="group">
+          <h2>Frosting color</h2>
+          <div class="swatches" id="frostingColors"></div>
+        </div>
+        <div class="group">
+          <h2>Frosting style</h2>
+          <div class="choices" id="frostingStyles"></div>
+        </div>
+      </div>
+
+      <div class="page" data-page="toppings">
+        <p class="hint">Tap the cupcake to add. Drag to move.</p>
+        <div class="group">
+          <div class="choices" id="toppings"></div>
+        </div>
+        <div class="group" id="letterGroup" hidden>
+          <h2>Letter</h2>
+          <div class="keys" id="letters"></div>
+        </div>
+        <div class="group" id="candyGroup">
+          <h2>Topping color</h2>
+          <div class="swatches" id="candyColors"></div>
+        </div>
+        <div class="group">
+          <h2>Size</h2>
+          <div class="choices" id="toppingSizes"></div>
+        </div>
+        <div class="group">
+          <button id="clearToppings" class="plain">Take off all toppings</button>
+        </div>
+      </div>
+
+      <div class="page" data-page="shelf">
+        <p class="hint" id="shelfHint">Tap a cupcake to decorate it again.</p>
+        <div id="shelf"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/cupcake.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
