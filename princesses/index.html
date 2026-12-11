@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Princesses</title>
+  <meta name="description" content="Create and dress your own princess dolls.">
+  <meta name="theme-color" content="#ead9ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Princesses">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="stageWrap">
+      <canvas id="stage" role="img" aria-label="Your princess. Pinch, double tap or use the zoom buttons to look closer."></canvas>
+      <button id="undo" class="float tl" aria-label="Undo">↶ Undo</button>
+      <button id="newDoll" class="float tr" aria-label="Start a new princess">✨ New</button>
+      <button id="save" class="float br" aria-label="Save to shelf">⭐ Save</button>
+      <button id="sound" class="float bl" aria-pressed="false">🔇 Sound off</button>
+
+      <div class="zoombar left" aria-label="Look closer">
+        <button class="zb" data-focus="face" aria-label="Look at her face">😊</button>
+        <button class="zb" data-focus="hands" aria-label="Look at her hands">✋</button>
+        <button class="zb" data-focus="feet" aria-label="Look at her shoes">👠</button>
+        <button class="zb" data-focus="whole" aria-label="See all of her">👸</button>
+      </div>
+      <div class="zoombar right">
+        <button class="zb" id="zoomIn" aria-label="Zoom in">➕</button>
+        <button class="zb" id="zoomOut" aria-label="Zoom out">➖</button>
+      </div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <section id="panel" aria-label="Dress up">
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="face"><span class="ti">😊</span>Face</button>
+        <button class="tab" role="tab" data-tab="gown"><span class="ti">👗</span>Gown</button>
+        <button class="tab" role="tab" data-tab="jewels"><span class="ti">👑</span>Jewels</button>
+        <button class="tab" role="tab" data-tab="extras"><span class="ti">👜</span>Extras</button>
+        <button class="tab" role="tab" data-tab="shoes"><span class="ti">👠</span>Shoes</button>
+        <button class="tab" role="tab" data-tab="name"><span class="ti">🏷️</span>Name</button>
+        <button class="tab" role="tab" data-tab="shelf"><span class="ti">⭐</span>Shelf <span id="shelfCount" class="count"></span></button>
+      </nav>
+
+      <div class="page" data-page="face">
+        <div class="group"><h2>Skin</h2><div class="swatches" id="skinColors"></div></div>
+        <div class="group"><h2>Eyes</h2><div class="swatches" id="eyeColors"></div></div>
+        <div class="group"><h2>Hair color</h2><div class="swatches" id="hairColors"></div></div>
+        <div class="group"><h2>Hair length</h2><div class="choices tall" id="hairLengths"></div></div>
+      </div>
+
+      <div class="page" data-page="gown">
+        <div class="group"><h2>Gown color</h2><div class="swatches" id="gownColors"></div></div>
+        <div class="group"><h2>Pattern</h2><div class="choices" id="patterns"></div></div>
+        <div class="group" id="pcolorGroup"><h2>Pattern color</h2><div class="swatches" id="patternColors"></div></div>
+        <div class="group"><h2>Length</h2><div class="choices tall" id="gownLengths"></div></div>
+        <div class="group"><h2>Sleeves</h2><div class="choices" id="sleeves"></div></div>
+      </div>
+
+      <div class="page" data-page="jewels">
+        <div class="group"><h2>On her head</h2><div class="choices" id="tiaras"></div></div>
+        <div class="group"><h2>Earrings</h2><div class="choices" id="earrings"></div></div>
+        <div class="group"><h2>Rings</h2><div class="choices" id="rings"></div></div>
+        <div class="group"><h2>Necklace</h2><div class="choices" id="necklaces"></div></div>
+        <div class="group"><h2>Metal</h2><div class="chips" id="metals"></div></div>
+        <div class="group"><h2>Jewel color</h2><div class="swatches" id="gemColors"></div></div>
+      </div>
+
+      <div class="page" data-page="extras">
+        <p class="hint">Tap to put on or take off. She can have more than one!</p>
+        <div class="group"><div class="choices" id="extras"></div></div>
+        <div class="group"><h2>Color</h2><div class="swatches" id="extraColors"></div></div>
+      </div>
+
+      <div class="page" data-page="shoes">
+        <div class="group"><h2>Shoes</h2><div class="choices" id="shoeStyles"></div></div>
+        <div class="group"><h2 id="shoeColorLabel">Shoe color</h2><div class="swatches" id="shoeColors"></div></div>
+        <div class="group"><h2>Bling</h2><div class="choices" id="bling"></div></div>
+        <div class="group" id="blingColorGroup"><h2>Bling color</h2><div class="swatches" id="blingColors"></div></div>
+      </div>
+
+      <div class="page" data-page="name">
+        <div class="group"><h2><label for="nameInput">Her name</label></h2><input type="text" class="words" id="nameInput" placeholder="Type her name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
+        <p class="hint">Her name goes on the platform she stands on.</p>
+        <div class="group"><h2>Sash</h2><div class="choices" id="sashStyles"></div></div>
+        <div class="group"><h2><label for="sashInput">Words on her sash</label></h2><input type="text" class="words" id="sashInput" placeholder="Type words for her sash" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="group" id="sashColorGroup"><h2>Sash color</h2><div class="swatches" id="sashColors"></div></div>
+      </div>
+
+      <div class="page" data-page="shelf">
+        <p class="hint" id="shelfHint">Tap a princess to dress her again.</p>
+        <div id="shelf"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/doll.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
