@@ -1,6 +1,6 @@
 // Offline support: what to keep for this app. The rest is shared, in common/sw.js.
 const PREFIX = 'playtime-pizzeria-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v5';
 const ASSETS = [
   './',
   'index.html',

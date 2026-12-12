@@ -60,29 +60,45 @@
   const { bump } = Playtime;
 
   function load() {
+    let own = null;
     try {
-      return JSON.parse(localStorage.getItem(STORE_KEY)) || null;
+      own = JSON.parse(localStorage.getItem(STORE_KEY)) || null;
     } catch (e) {
-      return null;
+      own = null;
     }
+    // Opened from a shared link: show their fishbowl instead (nothing is saved while visiting).
+    const shared = Playtime.share.visit('fishbowl');
+    if (shared) return Object.assign({}, own, sharedWorld(shared));
+    return own;
+  }
+
+  /** The fishbowl in a shared link, checked over. */
+  function sharedWorld(shared) {
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+    return {
+      fish: list(shared.fish).filter((f) => C.KINDS[f.kind || 'fish']).slice(0, MAX_FISH),
+    };
+  }
+
+  /** Everything that is saved. */
+  function snapshot() {
+    return {
+      sel: state.sel,
+      speed: state.speed,
+      panelOpen: state.panelOpen,
+      panelSize: state.panelSize,
+      sound: state.sound,
+      fish: fish.filter((f) => !f.leaving).map(lookOf),
+    };
   }
 
   let saveTimer = 0;
   function save() {
+    if (Playtime.share.visiting) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
-        localStorage.setItem(
-          STORE_KEY,
-          JSON.stringify({
-            sel: state.sel,
-            speed: state.speed,
-            panelOpen: state.panelOpen,
-            panelSize: state.panelSize,
-            sound: state.sound,
-            fish: fish.filter((f) => !f.leaving).map(lookOf),
-          })
-        );
+        localStorage.setItem(STORE_KEY, JSON.stringify(snapshot()));
       } catch (e) {
         /* storage full or blocked: not important */
       }
@@ -875,6 +891,34 @@
   // Keep the screen on while just watching the fish.
   const updateWakeLock = Playtime.wakeLock(() => !state.panelOpen);
 
+  // ---------- sharing ----------
+
+  /** The fishbowl as it is now: the same things save() keeps. */
+  function worldNow() {
+    const all = snapshot();
+    const world = {};
+    for (const k of ['fish']) world[k] = all[k];
+    return world;
+  }
+
+  function shareWorld() {
+    Playtime.share.send({ app: 'fishbowl', data: worldNow(), title: 'A fishbowl', text: 'Come and see my fish! 🐠' });
+  }
+
+  function startVisit() {
+    const theirs = sharedWorld(Playtime.share.visiting.data); // what was shared, whatever happens meanwhile
+    Playtime.share.bar({
+      text: '🐠 A fishbowl, shared with you!',
+      keepLabel: '🐠 Make it my fishbowl',
+      confirm: 'Swap out my fish?',
+      keep() {
+        const own = Playtime.share.own(STORE_KEY);
+        if (!Playtime.share.keepOwn(STORE_KEY, Object.assign(own, theirs))) return false;
+        return "They're your fish now! 🐠";
+      },
+    });
+  }
+
   // ---------- start ----------
 
   function init() {
@@ -902,6 +946,11 @@
       removePicker.open(removeChoices());
     });
     removePicker.setup();
+    $('shareWorld').addEventListener('click', (ev) => {
+      bump(ev.currentTarget);
+      shareWorld();
+    });
+    if (Playtime.share.visiting) startVisit();
     // Lets :active press styles work on iPhone.
     document.addEventListener('touchstart', () => {}, { passive: true });
     panel.setup();

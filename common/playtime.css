@@ -154,3 +154,141 @@
   align-self: center;
   min-width: 120px;
 }
+
+/* ---------- sharing by link (common/share.js) ---------- */
+
+.shareBtn {
+  margin-top: 10px;
+}
+
+.row .shareBtn {
+  margin-top: 0;
+}
+
+.shareBtn[hidden],
+body.visiting .shareBtn {
+  display: none;
+}
+
+/* The bar across the top while looking at something someone shared. */
+.visitBar {
+  position: fixed;
+  z-index: 15;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  background: #fff8d6;
+  border-bottom: 3px solid #f5d76e;
+  color: #4a3b1f;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 2px 8px rgba(80, 60, 0, 0.12);
+}
+
+body.visiting #app {
+  top: var(--visit-h, 64px);
+}
+
+.visitText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.visitText strong {
+  font-size: 16px;
+}
+
+.visitText span {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.visitActs {
+  display: flex;
+  gap: 8px;
+}
+
+.visitActs button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  color: inherit;
+  background: #fff;
+  border: 2px solid #f0cf5a;
+  transition: transform 0.08s ease-out;
+}
+
+.visitActs button:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.visitActs .visitKeep {
+  background: #ffd84d;
+  border-color: #e0b520;
+}
+
+.visitActs .visitKeep.armed {
+  background: #ff9f43;
+  border-color: #e07d1f;
+  color: #fff;
+}
+
+.visitActs button:disabled {
+  opacity: 0.5;
+}
+
+.shareModal textarea {
+  width: 100%;
+  margin: 10px 0;
+  font: 13px ui-monospace, monospace;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.shareModal .shareDone {
+  align-self: center;
+  min-height: 44px;
+  min-width: 120px;
+  border-radius: 22px;
+  font: inherit;
+  font-weight: 700;
+  background: #fff;
+  border: 2px solid #ccc;
+}
+
+/* A toast for apps that have none of their own. */
+.ptToast {
+  position: fixed;
+  z-index: 25;
+  left: 50%;
+  top: calc(var(--visit-h, 0px) + 18px + env(safe-area-inset-top));
+  transform: translate(-50%, -8px);
+  max-width: 88%;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(40, 40, 50, 0.88);
+  color: #fff;
+  font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.ptToast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

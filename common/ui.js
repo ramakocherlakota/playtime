@@ -51,7 +51,17 @@
   let toastTimer = 0;
   /** Show a short message in #toast for a moment (ms, two seconds unless given). */
   function toast(text, ms) {
-    const el = $('toast');
+    let el = $('toast');
+    if (!el) {
+      // Apps without a toast of their own (forest, jungle, fishbowl) get a plain one.
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.className = 'ptToast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+      void el.offsetWidth; // so it can fade in
+    }
     el.textContent = text;
     el.classList.add('show');
     clearTimeout(toastTimer);

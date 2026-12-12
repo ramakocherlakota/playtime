@@ -1,6 +1,6 @@
 // Offline support: what to keep for this app. The rest is shared, in common/sw.js.
 const PREFIX = 'playtime-forest-';
-const CACHE = PREFIX + 'v17';
+const CACHE = PREFIX + 'v18';
 const ASSETS = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   '../common/playtime.css',
   '../common/draw.js',
   '../common/ui.js',
+  '../common/share.js',
 ];
 
 importScripts('../common/sw.js');

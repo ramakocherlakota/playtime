@@ -1,6 +1,6 @@
 // Offline support: what to keep for this app. The rest is shared, in common/sw.js.
 const PREFIX = 'playtime-cupcakery-';
-const CACHE = PREFIX + 'v5';
+const CACHE = PREFIX + 'v6';
 const ASSETS = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   '../common/playtime.css',
   '../common/draw.js',
   '../common/ui.js',
+  '../common/share.js',
 ];
 
 importScripts('../common/sw.js');

@@ -124,11 +124,22 @@
   // ---------- state ----------
 
   function load() {
+    let own = null;
     try {
-      return JSON.parse(localStorage.getItem(STORE_KEY)) || null;
+      own = JSON.parse(localStorage.getItem(STORE_KEY)) || null;
     } catch (e) {
-      return null;
+      own = null;
     }
+    // Opened from a shared link: show their princesses instead (nothing is saved while visiting).
+    const shared = Playtime.share.visit('princesses');
+    if (shared) {
+      const shelf = (Array.isArray(shared.shelf) ? shared.shelf : [])
+        .filter((d) => d && typeof d === 'object')
+        .slice(0, MAX_SHELF)
+        .map(complete);
+      return Object.assign({}, own, { shelf, tab: 'shelf', doll: shelf.length ? copy(shelf[0]) : undefined });
+    }
+    return own;
   }
 
   const saved = load() || {};
@@ -141,6 +152,7 @@
 
   let saveTimer = 0;
   function save() {
+    if (Playtime.share.visiting) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
@@ -741,6 +753,7 @@
     $('shelfHint').textContent = state.shelf.length
       ? 'Tap a princess to dress her again.'
       : 'Your shelf is empty. Press ⭐ Save to put a princess here.';
+    $('shareShelf').hidden = !state.shelf.length || !!Playtime.share.visiting;
     state.shelf.forEach((doll, i) => {
       const card = document.createElement('div');
       card.className = 'shelfItem';
@@ -821,6 +834,41 @@
     Sound.chime();
   }
 
+  // ---------- sharing ----------
+
+  function shareShelf() {
+    if (!state.shelf.length) {
+      toast('Save some princesses to your shelf first.');
+      return;
+    }
+    Playtime.share.send({ app: 'princesses', data: { shelf: copy(state.shelf) }, title: 'Princesses', text: 'Meet my princesses! 👑' });
+  }
+
+  function startVisit() {
+    const theirs = copy(state.shelf); // what was shared, whatever happens on the shelf meanwhile
+    const n = theirs.length;
+    const first = (n && theirs[0].name.trim()) || '';
+    Playtime.share.bar({
+      text: n === 1 ? `👑 ${first || 'A princess'}, shared with you!` : `👑 ${n} princesses, shared with you!`,
+      keepLabel: n === 1 ? '⭐ Keep her' : '⭐ Keep them',
+      keep() {
+        const own = Playtime.share.own(STORE_KEY);
+        const mine = Array.isArray(own.shelf) ? own.shelf : [];
+        const room = MAX_SHELF - mine.length;
+        if (room <= 0) {
+          toast('Your shelf is full. Take some off first.');
+          return false;
+        }
+        const add = theirs.slice(0, room);
+        own.shelf = add.concat(mine);
+        own.tab = 'shelf';
+        if (!Playtime.share.keepOwn(STORE_KEY, own)) return false;
+        if (add.length < n) return `${add.length} of them fit on your shelf!`;
+        return n === 1 ? `${first || 'She'} is on your shelf!` : 'They are on your shelf!';
+      },
+    });
+  }
+
   // ---------- start ----------
 
   function init() {
@@ -836,6 +884,11 @@
       glideTo(WHOLE);
     });
     $('save').addEventListener('click', saveToShelf);
+    $('shareShelf').addEventListener('click', (ev) => {
+      bump(ev.currentTarget);
+      shareShelf();
+    });
+    if (Playtime.share.visiting) startVisit();
     $('sound').addEventListener('click', (ev) => {
       bump(ev.currentTarget);
       state.sound = !state.sound;

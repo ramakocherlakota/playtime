@@ -140,50 +140,75 @@
   let nextId = 1;
 
   function load() {
+    let own = null;
     try {
-      return JSON.parse(localStorage.getItem(STORE_KEY)) || null;
+      own = JSON.parse(localStorage.getItem(STORE_KEY)) || null;
     } catch (e) {
-      return null;
+      own = null;
     }
+    // Opened from a shared link: show their forest instead (nothing is saved while visiting).
+    const shared = Playtime.share.visit('forest');
+    if (shared) return Object.assign({}, own, sharedWorld(shared));
+    return own;
+  }
+
+  /** The forest in a shared link, checked over. */
+  function sharedWorld(shared) {
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+    const shapes = F.TREE_SHAPES.map((s) => s.id);
+    const trees = list(shared.trees).filter((t) => shapes.includes(t.shape)).slice(0, MAX_TREES);
+    return {
+      trees,
+      // Mushrooms on trees point at a tree by its place in the list.
+      mushrooms: list(shared.mushrooms)
+        .filter((m) => F.MUSHROOMS[m.kind] && (m.host == null || (Number.isInteger(m.host) && m.host >= 0 && m.host < trees.length)))
+        .slice(0, MAX_MUSHROOMS),
+      animals: list(shared.animals).filter((a) => F.ANIMALS[a.kind] && !F.ANIMALS[a.kind].visitor).slice(0, MAX_ANIMALS),
+      bears: 1,
+      mush: 1,
+    };
+  }
+
+  /** Everything that is saved. */
+  function snapshot() {
+    return {
+      mode: state.mode,
+      tree: state.tree,
+      animal: state.animal,
+      speed: state.speed,
+      timeMode: state.timeMode,
+      season: state.season,
+      yr: state.yr,
+      moon: state.moon,
+      tod: state.tod,
+      panelOpen: state.panelOpen,
+      panelSize: state.panelSize,
+      sound: state.sound,
+      bears: 1,
+      mush: 1,
+      mushroom: state.mushroom,
+      trees: savedTrees().map((t) => ({
+        shape: t.shape, color: t.color, size: t.size, x: t.x, z: t.z, seed: t.seed,
+      })),
+      mushrooms: mushrooms
+        .filter((m) => !m.leaving && (m.host == null || savedTrees().some((t) => t.id === m.host)))
+        .map((m) => ({
+          kind: m.kind, color: m.color, size: m.size, where: m.where,
+          host: m.host == null ? null : savedTrees().findIndex((t) => t.id === m.host),
+          gx: m.gx, gy: m.gy, u: m.u, side: m.side, dx: m.dx, dy: m.dy, top: m.top,
+        })),
+      animals: animals.filter((a) => !a.leaving && !a.visitor).map((a) => ({ kind: a.kind, color: a.color, size: a.size })),
+    };
   }
 
   let saveTimer = 0;
   const savedTrees = () => trees.filter((t) => !t.leaving);
   function save() {
+    if (Playtime.share.visiting) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
-        localStorage.setItem(
-          STORE_KEY,
-          JSON.stringify({
-            mode: state.mode,
-            tree: state.tree,
-            animal: state.animal,
-            speed: state.speed,
-            timeMode: state.timeMode,
-            season: state.season,
-            yr: state.yr,
-            moon: state.moon,
-            tod: state.tod,
-            panelOpen: state.panelOpen,
-            panelSize: state.panelSize,
-            sound: state.sound,
-            bears: 1,
-            mush: 1,
-            mushroom: state.mushroom,
-            trees: savedTrees().map((t) => ({
-              shape: t.shape, color: t.color, size: t.size, x: t.x, z: t.z, seed: t.seed,
-            })),
-            mushrooms: mushrooms
-              .filter((m) => !m.leaving && (m.host == null || savedTrees().some((t) => t.id === m.host)))
-              .map((m) => ({
-                kind: m.kind, color: m.color, size: m.size, where: m.where,
-                host: m.host == null ? null : savedTrees().findIndex((t) => t.id === m.host),
-                gx: m.gx, gy: m.gy, u: m.u, side: m.side, dx: m.dx, dy: m.dy, top: m.top,
-              })),
-            animals: animals.filter((a) => !a.leaving && !a.visitor).map((a) => ({ kind: a.kind, color: a.color, size: a.size })),
-          })
-        );
+        localStorage.setItem(STORE_KEY, JSON.stringify(snapshot()));
       } catch (e) {
         /* storage full or blocked: not important */
       }
@@ -3110,6 +3135,34 @@
   // Keep the screen on while just watching.
   const updateWakeLock = Playtime.wakeLock(() => !state.panelOpen);
 
+  // ---------- sharing ----------
+
+  /** The forest as it is now: the same things save() keeps. */
+  function worldNow() {
+    const all = snapshot();
+    const world = {};
+    for (const k of ['trees', 'mushrooms', 'animals', 'bears', 'mush']) world[k] = all[k];
+    return world;
+  }
+
+  function shareWorld() {
+    Playtime.share.send({ app: 'forest', data: worldNow(), title: 'A forest', text: 'Come and see my forest! 🌳' });
+  }
+
+  function startVisit() {
+    const theirs = sharedWorld(Playtime.share.visiting.data); // what was shared, whatever happens meanwhile
+    Playtime.share.bar({
+      text: '🌳 A forest, shared with you!',
+      keepLabel: '🌳 Make it my forest',
+      confirm: 'Swap out my forest?',
+      keep() {
+        const own = Playtime.share.own(STORE_KEY);
+        if (!Playtime.share.keepOwn(STORE_KEY, Object.assign(own, theirs))) return false;
+        return "It's your forest now! 🌳";
+      },
+    });
+  }
+
   // ---------- start ----------
 
   function init() {
@@ -3157,6 +3210,11 @@
       removePicker.open(removeChoices());
     });
     removePicker.setup();
+    $('shareWorld').addEventListener('click', (ev) => {
+      bump(ev.currentTarget);
+      shareWorld();
+    });
+    if (Playtime.share.visiting) startVisit();
     document.addEventListener('touchstart', () => {}, { passive: true }); // :active on iPhone
 
     panel.setup();

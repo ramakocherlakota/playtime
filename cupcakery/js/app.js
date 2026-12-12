@@ -52,11 +52,30 @@
   // ---------- state ----------
 
   function load() {
+    let own = null;
     try {
-      return JSON.parse(localStorage.getItem(STORE_KEY)) || null;
+      own = JSON.parse(localStorage.getItem(STORE_KEY)) || null;
     } catch (e) {
-      return null;
+      own = null;
     }
+    // Opened from a shared link: show their shelf instead (nothing is saved while visiting).
+    const shared = Playtime.share.visit('cupcakery');
+    if (shared) {
+      const shelf = sharedShelf(shared);
+      return Object.assign({}, own, { shelf, tab: 'shelf', cup: shelf.length ? copy(shelf[0]) : newCupcake() });
+    }
+    return own;
+  }
+
+  /** The cupcakes in a shared link, checked over. */
+  function sharedShelf(shared) {
+    const list = Array.isArray(shared.shelf) ? shared.shelf : [];
+    return list
+      .filter((c) => c && c.liner && typeof c.liner === 'object' && c.frosting && typeof c.frosting === 'object')
+      .map((c) => Object.assign(newCupcake(), c, {
+        toppings: (Array.isArray(c.toppings) ? c.toppings : []).filter((t) => t && typeof t === 'object').slice(0, 150),
+      }))
+      .slice(0, MAX_SHELF);
   }
 
   const saved = load() || {};
@@ -74,6 +93,7 @@
 
   let saveTimer = 0;
   function save() {
+    if (Playtime.share.visiting) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
@@ -475,6 +495,7 @@
     $('shelfHint').textContent = state.shelf.length
       ? 'Tap a cupcake to decorate it again.'
       : 'Your shelf is empty. Press ⭐ Save to put a cupcake here.';
+    $('shareShelf').hidden = !state.shelf.length || !!Playtime.share.visiting;
     state.shelf.forEach((cup, i) => {
       const card = document.createElement('div');
       card.className = 'shelfItem';
@@ -538,6 +559,43 @@
     Sound.chime();
   }
 
+  // ---------- sharing ----------
+
+  function shareShelf() {
+    if (!state.shelf.length) {
+      toast('Save some cupcakes to your shelf first.');
+      return;
+    }
+    const shelf = copy(state.shelf);
+    for (const c of shelf) for (const t of c.toppings) delete t.born;
+    Playtime.share.send({ app: 'cupcakery', data: { shelf }, title: 'Cupcakes', text: 'Look at my cupcakes! 🧁' });
+  }
+
+  function startVisit() {
+    const theirs = copy(state.shelf); // what was shared, whatever happens on the shelf meanwhile
+    const n = theirs.length;
+    Playtime.share.bar({
+      text: n === 1 ? '🧁 A cupcake, shared with you!' : `🧁 ${n} cupcakes, shared with you!`,
+      keepLabel: n === 1 ? '⭐ Keep it' : '⭐ Keep them',
+      keep() {
+        const own = Playtime.share.own(STORE_KEY);
+        const mine = Array.isArray(own.shelf) ? own.shelf : [];
+        const room = MAX_SHELF - mine.length;
+        if (room <= 0) {
+          toast('Your shelf is full. Take some off first.');
+          return false;
+        }
+        const add = theirs.slice(0, room);
+        own.shelf = add.concat(mine);
+        own.tab = 'shelf';
+        if (!Playtime.share.keepOwn(STORE_KEY, own)) return false;
+        return add.length < n
+          ? `${add.length} of them fit on your shelf!`
+          : add.length === 1 ? 'It is on your shelf!' : 'They are on your shelf!';
+      },
+    });
+  }
+
   // ---------- start ----------
 
   function init() {
@@ -553,6 +611,11 @@
       hopStart = clock;
     });
     $('save').addEventListener('click', saveToShelf);
+    $('shareShelf').addEventListener('click', (ev) => {
+      bump(ev.currentTarget);
+      shareShelf();
+    });
+    if (Playtime.share.visiting) startVisit();
     $('sound').addEventListener('click', (ev) => {
       bump(ev.currentTarget);
       state.sound = !state.sound;

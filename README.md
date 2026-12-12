@@ -27,6 +27,11 @@ its own `sw.js`, so it still works offline:
 - `ui.js` (`window.Playtime`): the little synth behind each app's sounds, toasts and bounces,
   the "which one should go?" picker, the resizable panel, keeping the screen on, and
   registering the service worker.
+- `share.js`: sharing by link. The shared things are packed into the link after `#share=`
+  (compressed), so nothing is sent to the server or stored anywhere. Opening a link is a
+  visit: the app shows the shared things, saves nothing, and offers to keep them (cupcakes
+  and princesses go onto your shelf; a forest, jungle or fishbowl replaces yours, after
+  asking twice, with the old one kept in storage under `<app>.v1.before`).
 - `restaurant.js`: the menu, order ticket, saved meals and serving, for the pizzeria and the
   sushi bar.
 - `sw.js`: the offline logic; each app's `sw.js` names its cache and files, then imports it.
