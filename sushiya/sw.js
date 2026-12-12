@@ -1,6 +1,6 @@
 // Offline support: what to keep for this app. The rest is shared, in common/sw.js.
 const PREFIX = 'playtime-sushiya-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v5';
 const ASSETS = [
   './',
   'index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   '../common/draw.js',
   '../common/ui.js',
   '../common/restaurant.js',
+  '../common/share.js',
 ];
 
 importScripts('../common/sw.js');

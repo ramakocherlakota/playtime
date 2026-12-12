@@ -32,6 +32,7 @@
       $('menuHint').textContent = state.menu.length
         ? 'Tap one to make it again.'
         : 'Your menu is empty. Press ⭐ Save to put something on it.';
+    $('shareMenu').hidden = !state.menu.length || !!Playtime.share.visiting;
       for (const d of K.DISHES) {
         const list = state.menu.filter((m) => m.dish === d.id);
         if (!list.length) continue;
@@ -358,7 +359,54 @@
       Sound.chime();
     }
 
+    // ---------- sharing the menu (common/share.js) ----------
+
+    function shareMenu() {
+      if (!state.menu.length) {
+        toast('Save some dishes to your menu first.');
+        return;
+      }
+      const menu = copy(state.menu);
+      for (const m of menu) for (const t of m.toppings || []) delete t.born;
+      Playtime.share.send({ app: app.share.app, data: { menu, meals: copy(state.meals) }, title: app.share.title, text: app.share.text });
+    }
+
+    function startVisit() {
+      const theirs = { menu: copy(state.menu), meals: copy(state.meals) }; // what was shared
+      const n = theirs.menu.length;
+      Playtime.share.bar({
+        text: `${app.share.icon} A menu with ${n === 1 ? 'one dish' : n + ' dishes'}, shared with you!`,
+        keepLabel: n === 1 ? '⭐ Keep it' : '⭐ Keep them',
+        keep() {
+          const own = Playtime.share.own(app.share.key);
+          const menu = Array.isArray(own.menu) ? own.menu : [];
+          const meals = Array.isArray(own.meals) ? own.meals : [];
+          const have = new Set(menu.map((m) => m.id));
+          const fresh = theirs.menu.filter((m) => !have.has(m.id));
+          if (!fresh.length) {
+            toast('You have all of these already!');
+            return false;
+          }
+          const add = fresh.slice(0, Math.max(0, MAX_MENU - menu.length));
+          if (!add.length) {
+            toast('Your menu is full. Take some off first.');
+            return false;
+          }
+          own.menu = add.concat(menu);
+          // Meals come too, if everything in them is now on the menu.
+          const onMenu = new Set(own.menu.map((m) => m.id));
+          const mealIds = new Set(meals.map((m) => m.id));
+          const newMeals = theirs.meals.filter((m) => !mealIds.has(m.id) && m.order.every((id) => onMenu.has(id)));
+          own.meals = newMeals.concat(meals).slice(0, MAX_MEALS);
+          if (!Playtime.share.keepOwn(app.share.key, own)) return false;
+          if (add.length < fresh.length) return `${add.length} of them fit on your menu!`;
+          return add.length === 1 ? 'It is on your menu!' : `${add.length} dishes added to your menu!`;
+        },
+      });
+    }
+
     return {
+      shareMenu, startVisit,
       renderMenu, renderTicket, startServe, endServe, saveToMenu,
       orderLines, orderTotal, nameOf, serving: () => serving,
     };

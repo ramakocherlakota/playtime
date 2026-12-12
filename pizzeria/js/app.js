@@ -100,11 +100,43 @@
   // ---------- state ----------
 
   function load() {
+    let own = null;
     try {
-      return JSON.parse(localStorage.getItem(STORE_KEY)) || null;
+      own = JSON.parse(localStorage.getItem(STORE_KEY)) || null;
     } catch (e) {
-      return null;
+      own = null;
     }
+    // Opened from a shared link: show their menu instead (nothing is saved while visiting).
+    const shared = Playtime.share.visit('pizzeria');
+    if (shared) {
+      const tabs = {};
+      for (const d of K.DISHES) tabs[d.id] = 'menu';
+      return Object.assign({}, own, sharedMenu(shared), { order: [], tabs });
+    }
+    return own;
+  }
+
+  /** The menu and meals in a shared link, checked over. */
+  function sharedMenu(shared) {
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+    const menu = list(shared.menu)
+      .filter((m) => TABS[m.dish] && typeof m.id === 'string')
+      .slice(0, MAX_MENU)
+      .map((m) => Object.assign(freshItem(m.dish), m, {
+        name: typeof m.name === 'string' ? m.name.slice(0, NAME_MAX) : '',
+        toppings: list(m.toppings).slice(0, 150),
+      }));
+    const ids = menu.map((m) => m.id);
+    const meals = list(shared.meals)
+      .filter((m) => Array.isArray(m.order) && typeof m.id === 'string')
+      .slice(0, MAX_MEALS)
+      .map((m) => ({
+        id: m.id,
+        name: typeof m.name === 'string' && m.name.trim() ? m.name.slice(0, NAME_MAX) : 'Meal',
+        order: m.order.filter((id) => ids.includes(id)).slice(0, MAX_ORDER),
+      }))
+      .filter((m) => m.order.length);
+    return { menu, meals };
   }
 
   const saved = load() || {};
@@ -136,6 +168,7 @@
 
   let saveTimer = 0;
   function save() {
+    if (Playtime.share.visiting) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
@@ -1127,6 +1160,7 @@
   const restaurant = Playtime.restaurant({
     state, K, plainName, priceOf, dishOf, drawMini, item, tab, setDish, change, save, refreshControls, Sound,
     MAX_ORDER, MAX_MEALS, MAX_MENU, NAME_MAX, MEAL_NAMES,
+    share: { app: 'pizzeria', key: STORE_KEY, title: 'Pizzeria', text: 'Look at my pizzeria menu! 🍕', icon: '🍕' },
     clock: () => clock,
     hop: () => (hopStart = clock),
     serveToasts: ['Dinner is served! 🍽️', 'Enjoy your meal! 😋', 'Here you go! 🍽️'],
@@ -1245,6 +1279,11 @@
       hopStart = clock;
     });
     $('save').addEventListener('click', saveToMenu);
+    $('shareMenu').addEventListener('click', (ev) => {
+      bump(ev.currentTarget);
+      restaurant.shareMenu();
+    });
+    if (Playtime.share.visiting) restaurant.startVisit();
     $('backToKitchen').addEventListener('click', (ev) => {
       bump(ev.currentTarget);
       Sound.tick();
