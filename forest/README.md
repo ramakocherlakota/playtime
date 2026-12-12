@@ -18,7 +18,7 @@ A calm, phone-friendly forest. Plant trees and watch cute animals peek out from 
 
 Plain HTML, CSS and JavaScript with no build step. It works offline once it has loaded, and you can add it to the home screen. Everything is saved on this device only.
 
-Run locally: `python3 -m http.server`, then open http://localhost:8000.
+Run locally from the playtime folder (the app uses files in `../common/`): `python3 -m http.server`, then open http://localhost:8000/forest/. It shares `draw.js`, `ui.js`, `scene.css`, `playtime.css` in `../common/` with the other apps.
 
 ## License
 

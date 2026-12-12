@@ -11,34 +11,9 @@
   'use strict';
 
   const TAU = Math.PI * 2;
+  const { hexToRgb, shade, seededRandom } = Draw;
 
   // ---------- helpers ----------
-
-  function hexToRgb(hex) {
-    const m = /^rgb\((\d+),(\d+),(\d+)\)$/.exec(String(hex).replace(/\s/g, ''));
-    if (m) return [+m[1], +m[2], +m[3]];
-    let h = String(hex).replace('#', '');
-    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-    const n = parseInt(h, 16) || 0;
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-
-  /** Lighter (amt > 0) or darker (amt < 0) version of a color. */
-  function shade(hex, amt) {
-    const [r, g, b] = hexToRgb(hex);
-    const f = (c) => Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt);
-    return `rgb(${f(r)},${f(g)},${f(b)})`;
-  }
-
-  function seededRandom(seed) {
-    let a = seed | 0;
-    return function () {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
 
   function ell(ctx, x, y, rx, ry, rot, fill, line) {
     ctx.beginPath();

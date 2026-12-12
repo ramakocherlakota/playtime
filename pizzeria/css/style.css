@@ -1,7 +1,3 @@
-* {
-  box-sizing: border-box;
-}
-
 html,
 body {
   margin: 0;
@@ -18,13 +14,6 @@ body {
   touch-action: manipulation;
 }
 
-#app {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 /* ---------- the dish ---------- */
 
 #stageWrap {
@@ -39,48 +28,9 @@ body {
     #fff8f1;
 }
 
-#stage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: none;
-}
-
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-  padding: 0;
-  transition: transform 0.08s ease-out, filter 0.08s ease-out;
-}
-
-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-button:not(:disabled):active {
-  transform: scale(0.93);
-  filter: brightness(0.92);
-}
-
 button:focus-visible {
   outline: 3px solid #e4572e;
   outline-offset: 2px;
-}
-
-.bump {
-  animation: bump 0.35s ease-out;
-}
-
-@keyframes bump {
-  0% { transform: scale(0.9); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
 }
 
 .float {
@@ -93,23 +43,6 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.85);
   border: 2px solid #f3c4a2;
   box-shadow: 0 2px 6px rgba(120, 60, 30, 0.14);
-}
-
-.float.tl {
-  top: calc(10px + env(safe-area-inset-top));
-  left: calc(10px + env(safe-area-inset-left));
-}
-
-.float.tr {
-  top: calc(10px + env(safe-area-inset-top));
-  right: calc(10px + env(safe-area-inset-right));
-}
-
-.float.bl {
-  bottom: 10px;
-  left: calc(10px + env(safe-area-inset-left));
-  font-size: 14px;
-  min-height: 40px;
 }
 
 .float.br {
@@ -137,11 +70,6 @@ button:focus-visible {
   transition: opacity 0.25s, transform 0.25s;
 }
 
-#toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
 /* ---------- panel ---------- */
 
 #panel {
@@ -158,18 +86,6 @@ button:focus-visible {
   padding-right: calc(14px + env(safe-area-inset-right));
 }
 
-.tabs {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  gap: 6px;
-  margin: 0 -14px;
-  padding: 8px 10px;
-  background: #fffaf5;
-  box-shadow: 0 6px 8px -6px rgba(120, 60, 30, 0.2);
-}
-
 .tab {
   flex: 1;
   min-width: 0;
@@ -182,11 +98,6 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.tab .ti {
-  font-size: 24px;
-  line-height: 1.2;
 }
 
 .tab.selected {
@@ -207,60 +118,13 @@ button:focus-visible {
   line-height: 20px;
 }
 
-.count:empty {
-  display: none;
-}
-
 .tab {
   position: relative;
-}
-
-.hint {
-  margin: 10px 2px 0;
-  font-size: 14px;
-  color: #8a6a5a;
-}
-
-.group {
-  margin-top: 12px;
-}
-
-.group h2 {
-  margin: 0 0 6px 2px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #6b4535;
-}
-
-.group.dim {
-  opacity: 0.4;
-}
-
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.swatch {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--c);
-  border: 2px solid rgba(0, 0, 0, 0.15);
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.08);
 }
 
 .swatch.selected {
   border: 3px solid #fff;
   box-shadow: 0 0 0 3px #4a2a1f;
-}
-
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 3px;
 }
 
 .look {
@@ -274,24 +138,9 @@ button:focus-visible {
   align-items: center;
 }
 
-.look canvas {
-  width: 60px;
-  height: 56px;
-}
-
-.look span {
-  font-size: 12px;
-}
-
 .look.selected {
   background: #fff;
   border-color: #4a2a1f;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .chip {
@@ -304,13 +153,6 @@ button:focus-visible {
   align-items: center;
   gap: 8px;
   font-size: 15px;
-}
-
-.chip i {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 2px solid rgba(0, 0, 0, 0.12);
 }
 
 .chip.selected {
@@ -327,64 +169,9 @@ button:focus-visible {
   font-size: 15px;
 }
 
-/* ---------- choosing the dish, and its name ---------- */
-
-.float.tc {
-  top: calc(10px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-}
-
-#dishes button {
-  width: 40px;
-  height: 36px;
-  border-radius: 18px;
-  font-size: 22px;
-  line-height: 1;
-  border: 2px solid transparent;
-}
-
 #dishes button.selected {
   background: #ffe1cf;
   border-color: #4a2a1f;
-}
-
-#nameTag {
-  position: absolute;
-  top: calc(62px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 24px);
-  padding: 5px 16px;
-  border-radius: 10px;
-  background: #3d3a37;
-  border: 4px solid #b5834f;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 2px 6px rgba(60, 30, 10, 0.25);
-}
-
-#nameTag.empty {
-  font-size: 15px;
-  font-weight: 600;
-  color: #e9e2d8;
-}
-
-#nameTag:not(:disabled):active {
-  transform: translateX(-50%) scale(0.95);
-}
-
-#scoopRows {
-  display: flex;
-  flex-direction: column;
 }
 
 .chip {
@@ -414,18 +201,6 @@ input.words:focus {
   box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.2);
 }
 
-input.words::placeholder {
-  color: #c0a594;
-  font-weight: 500;
-}
-
-/* Letters for writing on a pizza. */
-.keys {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
-  gap: 6px;
-}
-
 .key {
   height: 44px;
   border-radius: 10px;
@@ -438,17 +213,6 @@ input.words::placeholder {
 .key.selected {
   background: #fff;
   border-color: #4a2a1f;
-}
-
-/* Choosing a half of a half-and-half pizza. */
-.sides {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.sides[hidden] {
-  display: none;
 }
 
 .sides button {
@@ -479,27 +243,6 @@ input.words::placeholder {
   box-shadow: 0 3px 8px rgba(160, 60, 20, 0.25);
 }
 
-.bake[hidden] {
-  display: none;
-}
-
-/* ---------- the menu ---------- */
-
-.menuSection h3 {
-  margin: 16px 2px 8px;
-  font-size: 16px;
-}
-
-.menuGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 12px 10px;
-}
-
-.menuItem {
-  position: relative;
-}
-
 .menuOpen {
   display: flex;
   flex-direction: column;
@@ -509,26 +252,6 @@ input.words::placeholder {
   border-radius: 14px;
   background: #fff;
   border: 2px solid #f3dcc8;
-}
-
-.menuOpen canvas {
-  display: block;
-  width: 100%;
-  height: 92px;
-}
-
-.menuName {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.menuName.empty {
-  color: #a08878;
-  font-weight: 500;
 }
 
 .menuDel {
@@ -592,27 +315,6 @@ input.words::placeholder {
   }
 }
 
-/* ---------- the restaurant ---------- */
-
-.menuPrice {
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #2f8a3a;
-}
-
-.menuAdd {
-  position: absolute;
-  top: -6px;
-  left: -4px;
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
-  font-size: 15px;
-  background: rgba(255, 255, 255, 0.95);
-  border: 2px solid #8fd19a;
-}
-
 .ticket {
   margin: 4px 0 14px;
   padding: 10px 12px 12px;
@@ -620,17 +322,6 @@ input.words::placeholder {
   border: 2px dashed #e0b48f;
   border-radius: 6px;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
-}
-
-.ticket h3 {
-  margin: 0 0 6px;
-  font-size: 16px;
-}
-
-.ticketEmpty {
-  margin: 0;
-  color: #8a6a5a;
-  font-size: 14px;
 }
 
 .ticketLine {
@@ -642,19 +333,6 @@ input.words::placeholder {
   font-size: 15px;
 }
 
-.ticketLine .what {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.ticketLine .cost,
-.ticketTotal span:last-child {
-  min-width: 34px;
-  text-align: right;
-  font-weight: 800;
-}
-
 .qty {
   width: 32px;
   height: 32px;
@@ -664,70 +342,4 @@ input.words::placeholder {
   font-size: 18px;
   font-weight: 800;
   line-height: 1;
-}
-
-.ticketTotal {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0 4px;
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.ticketActs,
-.ticketKeep {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.ticketActs .bake {
-  flex: 1;
-  margin: 0;
-}
-
-.ticketKeep input {
-  flex: 1;
-  min-width: 0;
-}
-
-.meals {
-  margin-bottom: 8px;
-}
-
-.meals h3 {
-  grid-column: 1 / -1;
-  margin: 4px 2px 0;
-  font-size: 16px;
-}
-
-.mealOpen {
-  min-height: 92px;
-  justify-content: center;
-  gap: 4px;
-}
-
-.mealWhat {
-  font-size: 20px;
-  letter-spacing: 1px;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-
-/* Serving the meal: the kitchen buttons step aside. */
-#backToKitchen {
-  display: none;
-}
-
-.serving #backToKitchen {
-  display: block;
-}
-
-.serving #undo,
-.serving #dishes,
-.serving #newDish,
-.serving #nameTag,
-.serving #sound,
-.serving #save {
-  display: none;
 }

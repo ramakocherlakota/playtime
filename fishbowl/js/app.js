@@ -57,6 +57,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const $ = (id) => document.getElementById(id);
+  const { bump } = Playtime;
 
   function load() {
     try {
@@ -118,17 +119,9 @@
   // ---------- gentle bubble sounds (off by default) ----------
 
   const Sound = (() => {
-    let ac = null;
+    const { audio, now } = Playtime.audio(() => state.sound);
     let lastAmbient = -10;
     let lastNom = -10;
-    function audio() {
-      if (!state.sound || document.visibilityState !== 'visible') return null;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      return ac;
-    }
     /** One soft "bloop": a quick rise in pitch, like a bubble popping up. */
     function bloop(freq, start, vol, rise) {
       const a = audio();
@@ -147,7 +140,6 @@
       o.start(t0);
       o.stop(t0 + 0.18);
     }
-    const now = () => (ac ? ac.currentTime : performance.now() / 1000);
     return {
       // Now and then, from the bubbles rising in the tank.
       ambient() {
@@ -837,110 +829,8 @@
   // "Remove" opens a list of everything there, grouped by kind ("3 monkeys"),
   // with a little picture of each one. Tap a picture and that one goes.
 
-  let pickerSource = null;
-  let pickerBusy = false;
-
-  function openPicker(source) {
-    pickerSource = source;
-    $('picker').hidden = false;
-    fillPicker(-1);
-  }
-
-  function closePicker() {
-    if (!pickerSource) return;
-    pickerSource = null;
-    $('picker').hidden = true;
-    $('pickerList').innerHTML = '';
-    const back = $('removeFish');
-    if (back && !back.disabled) back.focus({ preventScroll: true });
-  }
-
-  function fillPicker(focusAt) {
-    if (!pickerSource) return;
-    const groups = pickerSource.groups().filter((g) => g.items.length);
-    if (!groups.length) {
-      closePicker();
-      return;
-    }
-    $('pickerTitle').textContent = pickerSource.title;
-    const list = $('pickerList');
-    list.innerHTML = '';
-    const draws = [];
-    const buttons = [];
-    for (const g of groups) {
-      const n = g.items.length;
-      const sec = document.createElement('section');
-      sec.className = 'pgroup';
-      const h = document.createElement('h3');
-      h.textContent = n + ' ' + (n === 1 ? g.one : g.many);
-      sec.appendChild(h);
-      const row = document.createElement('div');
-      row.className = 'pitems';
-      for (const it of g.items) {
-        const b = document.createElement('button');
-        b.className = 'pitem';
-        b.setAttribute('aria-label', 'Remove this ' + g.one);
-        const cv = document.createElement('canvas');
-        cv.setAttribute('aria-hidden', 'true');
-        const x = document.createElement('span');
-        x.className = 'px';
-        x.setAttribute('aria-hidden', 'true');
-        x.textContent = '✕';
-        b.append(cv, x);
-        const at = buttons.length;
-        b.addEventListener('click', () => {
-          if (pickerBusy) return;
-          pickerBusy = true;
-          it.remove();
-          b.classList.add('gone');
-          setTimeout(() => {
-            pickerBusy = false;
-            fillPicker(at);
-          }, 260);
-        });
-        row.appendChild(b);
-        buttons.push(b);
-        draws.push(() => it.draw(cv));
-      }
-      sec.appendChild(row);
-      list.appendChild(sec);
-    }
-    for (const d of draws) d();
-    const f = focusAt < 0 ? $('pickerDone') : buttons[Math.min(focusAt, buttons.length - 1)];
-    if (f) f.focus({ preventScroll: true });
-  }
-
-  function setupPicker() {
-    $('pickerDone').addEventListener('click', closePicker);
-    $('picker').addEventListener('click', (ev) => {
-      if (ev.target === ev.currentTarget) closePicker();
-    });
-    document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && pickerSource) closePicker();
-    });
-  }
-
-  /** Group things by kind, in the order the kinds are offered, oldest first. */
-  function groupBy(things, order, keyOf, names, draw, remove) {
-    return order
-      .map((k) => {
-        const [one, many] = names(k);
-        const items = things
-          .filter((o) => keyOf(o) === k)
-          .sort((a, b) => a.id - b.id)
-          .map((o) => ({ draw: (cv) => draw(cv, o), remove: () => remove(o) }));
-        return { one, many, items };
-      });
-  }
-
-  /** "Fox" -> ["fox", "foxes"], with special cases in `irregular`. */
-  function namesFrom(label, irregular) {
-    const one = label.toLowerCase();
-    if (irregular && irregular[one]) return [one, irregular[one]];
-    if (/(x|s|sh|ch)$/.test(one)) return [one, one + 'es'];
-    if (/[^aeiou]y$/.test(one)) return [one, one.slice(0, -1) + 'ies'];
-    return [one, one + 's'];
-  }
+  const removePicker = Playtime.picker('removeFish');
+  const { groupBy, namesFrom } = Playtime;
 
   function removeChoices() {
     return {
@@ -964,80 +854,14 @@
     lastCount = n;
   }
 
-  /** Little "boing" so a press is obvious even after the finger lifts. */
-  function bump(el) {
-    el.classList.remove('bump');
-    void el.offsetWidth; // restart the animation
-    el.classList.add('bump');
-  }
-
   // ---------- resizable divider ----------
 
-  const sideQuery = window.matchMedia('(orientation: landscape) and (max-height: 560px)');
-  const isSide = () => sideQuery.matches;
-
-  function applyPanelSize() {
-    const app = $('app');
-    const key = isSide() ? 'side' : 'bottom';
-    const frac = state.panelSize[key];
-    document.body.classList.toggle('side', isSide());
-    if (frac == null) {
-      app.style.removeProperty('--panel-size');
-      return;
-    }
-    const total = isSide() ? window.innerWidth : window.innerHeight;
-    app.style.setProperty('--panel-size', Math.round(clampPanel(frac * total)) + 'px');
-  }
-
-  function clampPanel(px) {
-    const total = isSide() ? window.innerWidth : window.innerHeight;
-    const minPanel = isSide() ? 200 : 110;
-    const minTank = isSide() ? 160 : 120;
-    return clamp(px, minPanel, Math.max(minPanel, total - minTank - 22));
-  }
-
-  function setupDivider() {
-    const divider = $('divider');
-    let dragging = false;
-
-    function moveTo(ev) {
-      const side = isSide();
-      const total = side ? window.innerWidth : window.innerHeight;
-      const pos = side ? ev.clientX : ev.clientY;
-      const px = clampPanel(total - pos - 11);
-      state.panelSize[side ? 'side' : 'bottom'] = px / total;
-      $('app').style.setProperty('--panel-size', Math.round(px) + 'px');
-    }
-
-    divider.addEventListener('pointerdown', (ev) => {
-      ev.preventDefault();
-      dragging = true;
-      divider.setPointerCapture(ev.pointerId);
-      divider.classList.add('dragging');
-      document.body.classList.add('resizing');
-    });
-    divider.addEventListener('pointermove', (ev) => {
-      if (dragging) moveTo(ev);
-    });
-    const stop = () => {
-      if (!dragging) return;
-      dragging = false;
-      divider.classList.remove('dragging');
-      document.body.classList.remove('resizing');
-      save();
-    };
-    divider.addEventListener('pointerup', stop);
-    divider.addEventListener('pointercancel', stop);
-
-    // Double-tap the edge to go back to the normal size.
-    divider.addEventListener('dblclick', () => {
-      state.panelSize[isSide() ? 'side' : 'bottom'] = null;
-      applyPanelSize();
-      save();
-    });
-
-    window.addEventListener('resize', applyPanelSize);
-  }
+  const panel = Playtime.panel({
+    sizes: () => state.panelSize,
+    save: () => save(),
+    minBottom: 110,
+    minSceneBottom: 120,
+  });
 
   function setPanel(open) {
     state.panelOpen = open;
@@ -1049,24 +873,7 @@
   }
 
   // Keep the screen on while just watching the fish.
-  let wakeLock = null;
-  async function updateWakeLock() {
-    const want = !state.panelOpen && document.visibilityState === 'visible';
-    try {
-      if (want && !wakeLock && navigator.wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => {
-          wakeLock = null;
-        });
-      } else if (!want && wakeLock) {
-        await wakeLock.release();
-        wakeLock = null;
-      }
-    } catch (e) {
-      wakeLock = null;
-    }
-  }
-  document.addEventListener('visibilitychange', updateWakeLock);
+  const updateWakeLock = Playtime.wakeLock(() => !state.panelOpen);
 
   // ---------- start ----------
 
@@ -1092,13 +899,13 @@
     });
     $('removeFish').addEventListener('click', (ev) => {
       bump(ev.currentTarget);
-      openPicker(removeChoices());
+      removePicker.open(removeChoices());
     });
-    setupPicker();
+    removePicker.setup();
     // Lets :active press styles work on iPhone.
     document.addEventListener('touchstart', () => {}, { passive: true });
-    setupDivider();
-    applyPanelSize();
+    panel.setup();
+    panel.apply();
     $('hidePanel').addEventListener('click', () => setPanel(false));
     $('sound').addEventListener('click', (ev) => {
       bump(ev.currentTarget);
@@ -1146,9 +953,5 @@
 
   init();
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    });
-  }
+  Playtime.registerWorker();
 })();

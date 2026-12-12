@@ -112,6 +112,7 @@
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const $ = (id) => document.getElementById(id);
+  const { bump } = Playtime;
   const ease = (k) => k * k * (3 - 2 * k);
   let nextId = 1;
 
@@ -179,34 +180,8 @@
   // ---------- gentle sounds (off by default) ----------
 
   const Sound = (() => {
-    let ac = null;
+    const { audio, tone } = Playtime.audio(() => state.sound);
     let lastAmbient = -10;
-    function audio() {
-      if (!state.sound || document.visibilityState !== 'visible') return null;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      return ac;
-    }
-    function tone(freq, start, dur, vol, opts) {
-      const a = audio();
-      if (!a) return;
-      opts = opts || {};
-      const t0 = a.currentTime + start;
-      const o = a.createOscillator();
-      const g = a.createGain();
-      o.type = opts.type || 'sine';
-      o.frequency.setValueAtTime(freq, t0);
-      if (opts.to) o.frequency.exponentialRampToValueAtTime(opts.to, t0 + dur * 0.8);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol, t0 + (opts.attack || 0.015));
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g);
-      g.connect(a.destination);
-      o.start(t0);
-      o.stop(t0 + dur + 0.05);
-    }
     let noiseBuf = null;
     function hush(dur, vol, freq, start, q) {
       // Soft filtered noise, like leaves or rain.
@@ -3077,110 +3052,8 @@
   // "Remove" opens a list of everything there, grouped by kind ("3 monkeys"),
   // with a little picture of each one. Tap a picture and that one goes.
 
-  let pickerSource = null;
-  let pickerBusy = false;
-
-  function openPicker(source) {
-    pickerSource = source;
-    $('picker').hidden = false;
-    fillPicker(-1);
-  }
-
-  function closePicker() {
-    if (!pickerSource) return;
-    pickerSource = null;
-    $('picker').hidden = true;
-    $('pickerList').innerHTML = '';
-    const back = $('remove');
-    if (back && !back.disabled) back.focus({ preventScroll: true });
-  }
-
-  function fillPicker(focusAt) {
-    if (!pickerSource) return;
-    const groups = pickerSource.groups().filter((g) => g.items.length);
-    if (!groups.length) {
-      closePicker();
-      return;
-    }
-    $('pickerTitle').textContent = pickerSource.title;
-    const list = $('pickerList');
-    list.innerHTML = '';
-    const draws = [];
-    const buttons = [];
-    for (const g of groups) {
-      const n = g.items.length;
-      const sec = document.createElement('section');
-      sec.className = 'pgroup';
-      const h = document.createElement('h3');
-      h.textContent = n + ' ' + (n === 1 ? g.one : g.many);
-      sec.appendChild(h);
-      const row = document.createElement('div');
-      row.className = 'pitems';
-      for (const it of g.items) {
-        const b = document.createElement('button');
-        b.className = 'pitem';
-        b.setAttribute('aria-label', 'Remove this ' + g.one);
-        const cv = document.createElement('canvas');
-        cv.setAttribute('aria-hidden', 'true');
-        const x = document.createElement('span');
-        x.className = 'px';
-        x.setAttribute('aria-hidden', 'true');
-        x.textContent = '✕';
-        b.append(cv, x);
-        const at = buttons.length;
-        b.addEventListener('click', () => {
-          if (pickerBusy) return;
-          pickerBusy = true;
-          it.remove();
-          b.classList.add('gone');
-          setTimeout(() => {
-            pickerBusy = false;
-            fillPicker(at);
-          }, 260);
-        });
-        row.appendChild(b);
-        buttons.push(b);
-        draws.push(() => it.draw(cv));
-      }
-      sec.appendChild(row);
-      list.appendChild(sec);
-    }
-    for (const d of draws) d();
-    const f = focusAt < 0 ? $('pickerDone') : buttons[Math.min(focusAt, buttons.length - 1)];
-    if (f) f.focus({ preventScroll: true });
-  }
-
-  function setupPicker() {
-    $('pickerDone').addEventListener('click', closePicker);
-    $('picker').addEventListener('click', (ev) => {
-      if (ev.target === ev.currentTarget) closePicker();
-    });
-    document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && pickerSource) closePicker();
-    });
-  }
-
-  /** Group things by kind, in the order the kinds are offered, oldest first. */
-  function groupBy(things, order, keyOf, names, draw, remove) {
-    return order
-      .map((k) => {
-        const [one, many] = names(k);
-        const items = things
-          .filter((o) => keyOf(o) === k)
-          .sort((a, b) => a.id - b.id)
-          .map((o) => ({ draw: (cv) => draw(cv, o), remove: () => remove(o) }));
-        return { one, many, items };
-      });
-  }
-
-  /** "Fox" -> ["fox", "foxes"], with special cases in `irregular`. */
-  function namesFrom(label, irregular) {
-    const one = label.toLowerCase();
-    if (irregular && irregular[one]) return [one, irregular[one]];
-    if (/(x|s|sh|ch)$/.test(one)) return [one, one + 'es'];
-    if (/[^aeiou]y$/.test(one)) return [one, one.slice(0, -1) + 'ies'];
-    return [one, one + 's'];
-  }
+  const removePicker = Playtime.picker('remove');
+  const { groupBy, namesFrom } = Playtime;
 
   const TREE_NAMES = { coconut: ['coconut palm', 'coconut palms'], banana: ['banana plant', 'banana plants'], kapok: ['jungle tree', 'jungle trees'], bamboo: ['clump of bamboo', 'clumps of bamboo'], fern: ['fern', 'ferns'], termite: ['termite mound', 'termite mounds'] };
   const ANIMAL_PLURALS = { fox: 'foxes', deer: 'deer' };
@@ -3232,74 +3105,14 @@
     save();
   }
 
-  function bump(el) {
-    el.classList.remove('bump');
-    void el.offsetWidth;
-    el.classList.add('bump');
-  }
-
   // ---------- resizable divider ----------
 
-  const sideQuery = window.matchMedia('(orientation: landscape) and (max-height: 560px)');
-  const isSide = () => sideQuery.matches;
-
-  function clampPanel(px) {
-    const total = isSide() ? window.innerWidth : window.innerHeight;
-    const minPanel = isSide() ? 200 : 150;
-    const minScene = isSide() ? 160 : 140;
-    return clamp(px, minPanel, Math.max(minPanel, total - minScene - 22));
-  }
-
-  function applyPanelSize() {
-    const app = $('app');
-    const key = isSide() ? 'side' : 'bottom';
-    const frac = state.panelSize[key];
-    document.body.classList.toggle('side', isSide());
-    if (frac == null) {
-      app.style.removeProperty('--panel-size');
-      return;
-    }
-    const total = isSide() ? window.innerWidth : window.innerHeight;
-    app.style.setProperty('--panel-size', Math.round(clampPanel(frac * total)) + 'px');
-  }
-
-  function setupDivider() {
-    const divider = $('divider');
-    let dragging = false;
-    function moveTo(ev) {
-      const side = isSide();
-      const total = side ? window.innerWidth : window.innerHeight;
-      const pos = side ? ev.clientX : ev.clientY;
-      const px = clampPanel(total - pos - 11);
-      state.panelSize[side ? 'side' : 'bottom'] = px / total;
-      $('app').style.setProperty('--panel-size', Math.round(px) + 'px');
-    }
-    divider.addEventListener('pointerdown', (ev) => {
-      ev.preventDefault();
-      dragging = true;
-      divider.setPointerCapture(ev.pointerId);
-      divider.classList.add('dragging');
-      document.body.classList.add('resizing');
-    });
-    divider.addEventListener('pointermove', (ev) => {
-      if (dragging) moveTo(ev);
-    });
-    const stop = () => {
-      if (!dragging) return;
-      dragging = false;
-      divider.classList.remove('dragging');
-      document.body.classList.remove('resizing');
-      save();
-    };
-    divider.addEventListener('pointerup', stop);
-    divider.addEventListener('pointercancel', stop);
-    divider.addEventListener('dblclick', () => {
-      state.panelSize[isSide() ? 'side' : 'bottom'] = null;
-      applyPanelSize();
-      save();
-    });
-    window.addEventListener('resize', applyPanelSize);
-  }
+  const panel = Playtime.panel({
+    sizes: () => state.panelSize,
+    save: () => save(),
+    minBottom: 150,
+    minSceneBottom: 140,
+  });
 
   function setPanel(open) {
     state.panelOpen = open;
@@ -3311,24 +3124,7 @@
   }
 
   // Keep the screen on while just watching.
-  let wakeLock = null;
-  async function updateWakeLock() {
-    const want = !state.panelOpen && document.visibilityState === 'visible';
-    try {
-      if (want && !wakeLock && navigator.wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => {
-          wakeLock = null;
-        });
-      } else if (!want && wakeLock) {
-        await wakeLock.release();
-        wakeLock = null;
-      }
-    } catch (e) {
-      wakeLock = null;
-    }
-  }
-  document.addEventListener('visibilitychange', updateWakeLock);
+  const updateWakeLock = Playtime.wakeLock(() => !state.panelOpen);
 
   // ---------- start ----------
 
@@ -3366,13 +3162,13 @@
     });
     $('remove').addEventListener('click', (ev) => {
       bump(ev.currentTarget);
-      openPicker(removeChoices());
+      removePicker.open(removeChoices());
     });
-    setupPicker();
+    removePicker.setup();
     document.addEventListener('touchstart', () => {}, { passive: true }); // :active on iPhone
 
-    setupDivider();
-    applyPanelSize();
+    panel.setup();
+    panel.apply();
     $('hidePanel').addEventListener('click', () => setPanel(false));
     $('binos').addEventListener('click', (ev) => {
       bump(ev.currentTarget);
@@ -3477,7 +3273,5 @@
 
   init();
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  }
+  Playtime.registerWorker();
 })();

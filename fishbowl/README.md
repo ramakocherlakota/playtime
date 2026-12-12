@@ -12,13 +12,13 @@ A calm, touch-friendly fish tank for phones and tablets. Make your own fish by c
 
 ## Run locally
 
-It's plain HTML, CSS and JS, with no build step:
+It uses files from `../common/`, so serve the whole playtime folder (no build step):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000/fishbowl/.
 
 ## Deploy
 
@@ -35,6 +35,7 @@ Part of [Playtime](../): it is deployed with the playtime repository and served 
 - `js/creatures.js`: drawing for fish shapes and patterns
 - `js/app.js`: the tank, movement, food, bubbles, controls and saving
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and home-screen app
+- `../common/` (`draw.js`, `ui.js`, `playtime.css`): code shared with the other Playtime apps
 
 ## License
 

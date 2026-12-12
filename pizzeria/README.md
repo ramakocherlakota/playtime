@@ -18,11 +18,13 @@ Sounds are off unless turned on with the 🔇 button. They are soft tones, and e
 
 ## Run locally
 
+It uses files from `../common/`, so serve the whole playtime folder (no build step):
+
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000/pizzeria/.
 
 ## Deploy
 
@@ -34,6 +36,7 @@ Part of [Playtime](../): it is deployed with the playtime repository and served 
 - `js/app.js`: making a dish, the oven, names, prices, undo, the menu, orders, meals and saving
 - `css/style.css`: layout (panel below in portrait, beside in landscape)
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and home-screen app
+- `../common/` (`draw.js`, `ui.js`, `restaurant.js`, `kitchen.css`, `playtime.css`): code shared with the other Playtime apps
 
 ## License
 

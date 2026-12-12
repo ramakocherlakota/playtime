@@ -20,11 +20,13 @@ Sounds are off unless turned on with the 🔇 button. They are soft tones, and e
 
 ## Run locally
 
+It uses files from `../common/`, so serve the whole playtime folder (no build step):
+
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000/sushiya/.
 
 ## Deploy
 
@@ -36,6 +38,7 @@ Part of [Playtime](../): it is deployed with the playtime repository and served 
 - `js/app.js`: the list of choices for each dish (the pages are built from it), names, prices, undo, the menu, orders, the conveyor belt, meals and saving
 - `css/style.css`: layout (panel below in portrait, beside in landscape)
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and home-screen app
+- `../common/` (`draw.js`, `ui.js`, `restaurant.js`, `kitchen.css`, `playtime.css`): code shared with the other Playtime apps
 
 ## License
 

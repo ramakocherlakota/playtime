@@ -3,6 +3,8 @@
 
   const K = window.Cupcake;
   const $ = (id) => document.getElementById(id);
+  const { bump } = Playtime;
+  const toast = (text) => Playtime.toast(text, 1800);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---------- palettes ----------
@@ -97,31 +99,7 @@
   // ---------- gentle sounds (off by default) ----------
 
   const Sound = (() => {
-    let ac = null;
-    function audio() {
-      if (!state.sound) return null;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      return ac;
-    }
-    function tone(freq, start, dur, vol, type) {
-      const a = audio();
-      if (!a) return;
-      const t0 = a.currentTime + start;
-      const o = a.createOscillator();
-      const g = a.createGain();
-      o.type = type || 'sine';
-      o.frequency.setValueAtTime(freq, t0);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g);
-      g.connect(a.destination);
-      o.start(t0);
-      o.stop(t0 + dur + 0.05);
-    }
+    const { tone } = Playtime.audio(() => state.sound);
     // Each topping always plays the same note, so sounds are predictable.
     const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
     return {
@@ -311,23 +289,6 @@
   }
   canvas.addEventListener('pointerup', (ev) => endPointer(ev, false));
   canvas.addEventListener('pointercancel', (ev) => endPointer(ev, true));
-
-  // ---------- toast ----------
-
-  let toastTimer = 0;
-  function toast(text) {
-    const el = $('toast');
-    el.textContent = text;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
-  }
-
-  function bump(el) {
-    el.classList.remove('bump');
-    void el.offsetWidth;
-    el.classList.add('bump');
-  }
 
   // ---------- controls ----------
 
@@ -625,7 +586,5 @@
 
   init();
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  }
+  Playtime.registerWorker();
 })();

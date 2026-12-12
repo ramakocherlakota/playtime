@@ -12,6 +12,7 @@
   'use strict';
 
   const TAU = Math.PI * 2;
+  const { shade, seededRandom } = Draw;
 
   const PATTERNS = [
     { id: 'plain', label: 'Plain' },
@@ -25,31 +26,6 @@
   const RAINBOW = ['#ff595e', '#ff924c', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'];
 
   // ---------- small helpers ----------
-
-  function hexToRgb(hex) {
-    let h = String(hex).replace('#', '');
-    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-    const n = parseInt(h, 16) || 0;
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-
-  /** Lighten (amt > 0) or darken (amt < 0) a hex colour. amt in -1..1. */
-  function shade(hex, amt) {
-    const [r, g, b] = hexToRgb(hex);
-    const f = (c) => Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt);
-    return `rgb(${f(r)},${f(g)},${f(b)})`;
-  }
-
-  /** Tiny deterministic random generator, so a fish's spots never move. */
-  function seededRandom(seed) {
-    let a = seed | 0;
-    return function () {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
 
   // ---------- fish ----------
 
